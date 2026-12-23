@@ -1,0 +1,115 @@
+from typing import Annotated, Any
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.api.v1.deps import CurrentUser
+from app.core.database import get_db
+from app.core.enum import User_Role
+from app.models import Device
+from app.schemas import DeviceCreate, DeviceRead, DeviceUpdate
+
+router = APIRouter(prefix="/devices", tags=["devices"])
+
+DbSession = Annotated[AsyncSession, Depends(get_db)]
+Skip = Annotated[int, Query(ge=0)]
+Limit = Annotated[int, Query(ge=1, le=500)]
+
+
+async def _get_visible_device(
+    device_id: int, current_user: Any, db: AsyncSession
+) -> Any:
+    device = await db.get(Device, device_id)
+    if device is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Device not found.",
+        )
+    if current_user.role != User_Role.ADMIN and device.user_id != current_user.user_id:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Device not found.",
+        )
+    return device
+
+
+async def _commit(db: AsyncSession) -> None:
+    try:
+        await db.commit()
+    except IntegrityError as exc:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Integrity error: the request conflicts with database constraints.",
+        ) from exc
+
+
+@router.get("", response_model=list[DeviceRead])
+async def list_devices(
+    db: DbSession,
+    current_user: CurrentUser,
+    skip: Skip = 0,
+    limit: Limit = 100,
+) -> list[Any]:
+    stmt = select(Device).order_by(Device.device_id)
+    if current_user.role != User_Role.ADMIN:
+        stmt = stmt.where(Device.user_id == current_user.user_id)
+    result = await db.execute(stmt.offset(skip).limit(limit))
+    return list(result.scalars().all())
+
+
+@router.get("/{device_id}", response_model=DeviceRead)
+async def get_device(
+    device_id: int,
+    db: DbSession,
+    current_user: CurrentUser,
+) -> Any:
+    return await _get_visible_device(device_id, current_user, db)
+
+
+@router.post("", response_model=DeviceRead, status_code=status.HTTP_201_CREATED)
+async def create_device(
+    payload: DeviceCreate,
+    db: DbSession,
+    current_user: CurrentUser,
+) -> Any:
+    data = payload.model_dump(exclude_unset=True)
+    if current_user.role != User_Role.ADMIN:
+        data["user_id"] = current_user.user_id
+    device = Device(**data)
+    db.add(device)
+    await _commit(db)
+    await db.refresh(device)
+    return device
+
+
+@router.patch("/{device_id}", response_model=DeviceRead)
+async def update_device(
+    device_id: int,
+    payload: DeviceUpdate,
+    db: DbSession,
+    current_user: CurrentUser,
+) -> Any:
+    device = await _get_visible_device(device_id, current_user, db)
+    data = payload.model_dump(exclude_unset=True)
+    if current_user.role != User_Role.ADMIN:
+        data.pop("user_id", None)
+    for key, value in data.items():
+        setattr(device, key, value)
+    await _commit(db)
+    await db.refresh(device)
+    return device
+
+
+@router.delete("/{device_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_device(
+    device_id: int,
+    db: DbSession,
+    current_user: CurrentUser,
+) -> Response:
+    device = await _get_visible_device(device_id, current_user, db)
+    await db.delete(device)
+    await _commit(db)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
