@@ -1,0 +1,140 @@
+import 'dart:async';
+
+import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../core/config/app_config.dart';
+import '../models/currency.dart';
+import 'auth_providers.dart';
+import 'core_providers.dart';
+
+/// Locally stored app preferences. The API keeps a matching user-settings row.
+class AppSettingsState extends Equatable {
+  const AppSettingsState({
+    this.themeMode = ThemeMode.system,
+    this.currencyCode = 'USD',
+    this.onboardingSeen = false,
+    this.notificationsEnabled = true,
+  });
+
+  final ThemeMode themeMode;
+  final String currencyCode;
+  final bool onboardingSeen;
+  final bool notificationsEnabled;
+
+  AppCurrency get currency => AppCurrency.byCode(currencyCode);
+
+  AppSettingsState copyWith({
+    ThemeMode? themeMode,
+    String? currencyCode,
+    bool? onboardingSeen,
+    bool? notificationsEnabled,
+  }) {
+    return AppSettingsState(
+      themeMode: themeMode ?? this.themeMode,
+      currencyCode: currencyCode ?? this.currencyCode,
+      onboardingSeen: onboardingSeen ?? this.onboardingSeen,
+      notificationsEnabled:
+          notificationsEnabled ?? this.notificationsEnabled,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    themeMode,
+    currencyCode,
+    onboardingSeen,
+    notificationsEnabled,
+  ];
+}
+
+final settingsControllerProvider =
+    NotifierProvider<SettingsController, AppSettingsState>(
+      SettingsController.new,
+    );
+
+class SettingsController extends Notifier<AppSettingsState> {
+  @override
+  AppSettingsState build() {
+    final prefs = ref.watch(sharedPreferencesProvider);
+    return AppSettingsState(
+      themeMode: _themeFromString(prefs.getString(AppConfig.themeKey)),
+      currencyCode: prefs.getString(AppConfig.currencyKey) ?? 'USD',
+      onboardingSeen: prefs.getBool(AppConfig.onboardingSeenKey) ?? false,
+      notificationsEnabled:
+          prefs.getBool(AppConfig.notificationsKey) ?? true,
+    );
+  }
+
+  SharedPreferences get _prefs => ref.read(sharedPreferencesProvider);
+
+  Future<void> completeOnboarding() async {
+    await _prefs.setBool(AppConfig.onboardingSeenKey, true);
+    state = state.copyWith(onboardingSeen: true);
+  }
+
+  Future<void> setThemeMode(ThemeMode mode) async {
+    await _prefs.setString(AppConfig.themeKey, _themeToString(mode));
+    state = state.copyWith(themeMode: mode);
+    _syncToServer(
+      theme: mode == ThemeMode.dark ? 'dark' : 'light',
+    );
+  }
+
+  Future<void> setCurrency(String code) async {
+    final normalized = AppCurrency.byCode(code).code;
+    await _prefs.setString(AppConfig.currencyKey, normalized);
+    state = state.copyWith(currencyCode: normalized);
+    _syncToServer(currency: normalized);
+  }
+
+  Future<void> setNotificationsEnabled(bool enabled) async {
+    await _prefs.setBool(AppConfig.notificationsKey, enabled);
+    state = state.copyWith(notificationsEnabled: enabled);
+    _syncToServer(notificationsEnabled: enabled);
+  }
+
+  /// Saves changes to the API when signed in. Local state is already saved, so
+  /// a failed sync does not block the user.
+  void _syncToServer({
+    String? theme,
+    String? currency,
+    bool? notificationsEnabled,
+  }) {
+    if (!ref.read(isAuthenticatedProvider)) return;
+    final service = ref.read(settingsServiceProvider);
+    unawaited(
+      service
+          .sync(
+            theme: theme,
+            currency: currency,
+            notificationsEnabled: notificationsEnabled,
+          )
+          .catchError((Object _) {}),
+    );
+  }
+
+  static ThemeMode _themeFromString(String? value) {
+    switch (value) {
+      case 'dark':
+        return ThemeMode.dark;
+      case 'light':
+        return ThemeMode.light;
+      default:
+        return ThemeMode.system;
+    }
+  }
+
+  static String _themeToString(ThemeMode mode) {
+    switch (mode) {
+      case ThemeMode.dark:
+        return 'dark';
+      case ThemeMode.light:
+        return 'light';
+      case ThemeMode.system:
+        return 'system';
+    }
+  }
+}
