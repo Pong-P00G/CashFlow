@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/enums.dart';
 import '../../models/transaction.dart';
 import '../../providers/finance_providers.dart';
-import '../../widgets/app_snackbar.dart';
 import '../../widgets/async_value_view.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/transaction_tile.dart';

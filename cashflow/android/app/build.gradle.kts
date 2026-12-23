@@ -1,7 +1,15 @@
+import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+    id("com.google.gms.google-services")
+}
+
+googleServices {
+    // Keep the build working until google-services.json is added to app/.
+    missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN
 }
 
 android {
@@ -15,8 +23,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.cashflow"
+        // Must match package_name in android/app/google-services.json.
+        applicationId = "cashflow.cf.com"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

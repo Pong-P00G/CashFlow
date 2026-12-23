@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/budget.dart';
 import '../../models/savings_goal.dart';
 import '../../providers/finance_providers.dart';
 import '../../providers/ui_providers.dart';
-import '../../widgets/amount_text.dart';
 import '../../widgets/async_value_view.dart';
 import '../../widgets/empty_state.dart';
 
@@ -18,7 +16,6 @@ class BudgetsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final budgetsState = ref.watch(budgetsControllerProvider);
     final goalsState = ref.watch(goalsControllerProvider);
     final tabIndex = ref.watch(budgetsTabProvider);
@@ -29,6 +26,19 @@ class BudgetsScreen extends ConsumerWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Budgets & Goals'),
+          actions: [
+            IconButton(
+              tooltip: tabIndex == 0 ? 'Add budget' : 'Add goal',
+              icon: const Icon(Icons.add_rounded),
+              onPressed: () {
+                if (tabIndex == 0) {
+                  context.push('/budgets/create');
+                } else {
+                  context.push('/goals/create');
+                }
+              },
+            ),
+          ],
           bottom: TabBar(
             onTap: (index) =>
                 ref.read(budgetsTabProvider.notifier).select(index),
@@ -92,16 +102,6 @@ class BudgetsScreen extends ConsumerWidget {
             ),
           ],
         ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: () {
-            if (tabIndex == 0) {
-              context.push('/budgets/create');
-            } else {
-              context.push('/goals/create');
-            }
-          },
-          child: const Icon(Icons.add_rounded),
-        ),
       ),
     );
   }
@@ -117,7 +117,6 @@ class _BudgetCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final spent = ref.watch(budgetSpentProvider)[budget.budgetId] ?? 0;
-    final remaining = budget.amount - spent;
     final categories = ref.watch(categoriesByIdProvider);
     final category = categories[budget.categoryId];
 

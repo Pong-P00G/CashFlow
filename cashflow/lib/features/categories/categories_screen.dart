@@ -126,7 +126,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                 return ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
                   itemCount: filtered.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
                     final category = filtered[index];
                     return AppCard(

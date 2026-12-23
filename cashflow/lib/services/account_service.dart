@@ -29,8 +29,8 @@ class AccountService {
         'account_type': type.value,
         'currency_code': currencyCode,
         'opening_balance': openingBalance,
-        if (color != null) 'color': color,
-        if (icon != null) 'icon': icon,
+        'color': ?color,
+        'icon': ?icon,
       },
     );
     return Account.fromJson(asMap(data));

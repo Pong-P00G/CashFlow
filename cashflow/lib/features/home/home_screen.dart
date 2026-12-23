@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
-import '../../models/transaction.dart';
 import '../../providers/finance_providers.dart';
 import '../../providers/report_providers.dart';
 import '../../providers/settings_providers.dart';
@@ -33,9 +32,9 @@ class HomeScreen extends ConsumerWidget {
         title: const Text('Home'),
         actions: [
           IconButton(
-            tooltip: 'Notifications',
-            icon: const Icon(Icons.notifications_none_rounded),
-            onPressed: () {},
+            tooltip: 'Profile',
+            icon: const Icon(Icons.person_outline_rounded),
+            onPressed: () => context.push('/profile'),
           ),
         ],
       ),
@@ -70,6 +69,7 @@ class HomeScreen extends ConsumerWidget {
                         child: _StatItem(
                           label: 'Income',
                           amount: currentMonthSummary.income,
+                          currency: settings.currencyCode,
                           color: AppColors.positive,
                           icon: Icons.arrow_drop_up_rounded,
                         ),
@@ -79,6 +79,7 @@ class HomeScreen extends ConsumerWidget {
                         child: _StatItem(
                           label: 'Expense',
                           amount: currentMonthSummary.expense,
+                          currency: settings.currencyCode,
                           color: AppColors.negative,
                           icon: Icons.arrow_drop_down_rounded,
                         ),
@@ -107,7 +108,7 @@ class HomeScreen extends ConsumerWidget {
                     icon: Icons.account_balance_wallet_rounded,
                     label: 'Accounts',
                     color: theme.colorScheme.secondary,
-                    onTap: () => context.go('/accounts'),
+                    onTap: () => context.push('/accounts'),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -116,7 +117,7 @@ class HomeScreen extends ConsumerWidget {
                     icon: Icons.category_rounded,
                     label: 'Categories',
                     color: theme.colorScheme.tertiary,
-                    onTap: () => context.go('/categories'),
+                    onTap: () => context.push('/categories'),
                   ),
                 ),
               ],
@@ -166,12 +167,14 @@ class _StatItem extends StatelessWidget {
   const _StatItem({
     required this.label,
     required this.amount,
+    required this.currency,
     required this.color,
     required this.icon,
   });
 
   final String label;
   final double amount;
+  final String currency;
   final Color color;
   final IconData icon;
 
@@ -195,11 +198,13 @@ class _StatItem extends StatelessWidget {
         ),
         const SizedBox(height: 2),
         Text(
-          Formatters.money(amount, currency: 'USD'),
+          Formatters.money(amount, currency: currency),
           style: t.textTheme.titleSmall?.copyWith(
             color: color,
             fontWeight: FontWeight.w600,
           ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
       ],
     );

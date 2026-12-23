@@ -35,10 +35,9 @@ class SettingsService {
   }) async {
     final current = await _getOrCreate();
     final changes = <String, dynamic>{
-      if (theme != null) 'theme': theme,
-      if (currency != null) 'currency': currency,
-      if (notificationsEnabled != null)
-        'notifications_enabled': notificationsEnabled,
+      'theme': ?theme,
+      'currency': ?currency,
+      'notifications_enabled': ?notificationsEnabled,
     };
     if (changes.isEmpty) return;
     await _api.patch('/user-settings/${current.settingsId}', data: changes);

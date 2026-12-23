@@ -50,6 +50,13 @@ class AppSettingsState extends Equatable {
   ];
 }
 
+/// True after the user has skipped or finished the onboarding screens.
+final onboardingSeenProvider = Provider<bool>((ref) {
+  return ref.watch(
+    settingsControllerProvider.select((settings) => settings.onboardingSeen),
+  );
+});
+
 final settingsControllerProvider =
     NotifierProvider<SettingsController, AppSettingsState>(
       SettingsController.new,

@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_spacing.dart';
 import '../../providers/auth_providers.dart';
 import '../../providers/settings_providers.dart';
 import '../../widgets/app_snackbar.dart';
@@ -14,8 +12,6 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final settings = ref.watch(settingsControllerProvider);
 
     return Scaffold(
@@ -23,6 +19,14 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          ListTile(
+            leading: const Icon(Icons.person_outline_rounded),
+            title: const Text('Profile'),
+            subtitle: const Text('Name and phone number'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => context.push('/profile'),
+          ),
+          const Divider(),
           ListTile(
             leading: const Icon(Icons.dark_mode_outlined),
             title: const Text('Theme'),

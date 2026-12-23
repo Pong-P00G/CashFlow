@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_exception.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/category.dart';
@@ -193,7 +192,7 @@ class _CreateBudgetScreenState extends ConsumerState<CreateBudgetScreen> {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 textInputAction: TextInputAction.next,
                 validator: (value) {
-                  final text = value?.trim() ?? '';
+                  final text = value?.trim().replaceAll(',', '') ?? '';
                   if (text.isEmpty) return 'Enter an amount.';
                   final parsed = double.tryParse(text);
                   if (parsed == null || parsed <= 0) {
@@ -236,7 +235,7 @@ class _CreateBudgetScreenState extends ConsumerState<CreateBudgetScreen> {
               PrimaryButton(
                 label: 'Create budget',
                 loading: _saving,
-                onPressed: () => context.go('/budgets'),
+                onPressed: _submit,
               ),
             ],
           ),

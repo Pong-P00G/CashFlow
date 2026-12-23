@@ -26,6 +26,12 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>CashFlow uses the camera to attach receipt photos to transactions.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>CashFlow uses your photo library to attach receipt photos to transactions.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>CashFlow saves receipt photos to your photo library.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

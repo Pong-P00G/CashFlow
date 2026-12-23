@@ -2,16 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/savings_goal.dart';
 import '../../providers/finance_providers.dart';
-import '../../widgets/amount_text.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/async_value_view.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
-import 'goal_form_dialog.dart';
 
 /// Lists savings goals with progress and contribution actions.
 class GoalsScreen extends ConsumerWidget {
@@ -19,8 +16,6 @@ class GoalsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final goalsState = ref.watch(goalsControllerProvider);
 
     return Scaffold(

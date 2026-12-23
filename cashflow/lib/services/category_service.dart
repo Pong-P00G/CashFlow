@@ -28,8 +28,8 @@ class CategoryService {
       data: {
         'category_name': name.trim(),
         'category_type': type.value,
-        if (icon != null) 'icon': icon,
-        if (color != null) 'color': color,
+        'icon': ?icon,
+        'color': ?color,
       },
     );
     return Category.fromJson(asMap(data));
@@ -48,9 +48,9 @@ class CategoryService {
       data: {
         if (name != null) 'category_name': name.trim(),
         if (type != null) 'category_type': type.value,
-        if (icon != null) 'icon': icon,
-        if (color != null) 'color': color,
-        if (isArchived != null) 'is_archived': isArchived,
+        'icon': ?icon,
+        'color': ?color,
+        'is_archived': ?isArchived,
       },
     );
     return Category.fromJson(asMap(data));

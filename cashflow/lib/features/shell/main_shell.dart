@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/theme/app_spacing.dart';
 import '../transactions/add_transaction_sheet.dart';
 
 /// Bottom navigation shell with five tabs and a center add button.

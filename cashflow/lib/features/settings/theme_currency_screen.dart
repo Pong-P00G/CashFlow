@@ -5,7 +5,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../models/currency.dart';
 import '../../providers/settings_providers.dart';
-import '../../widgets/primary_button.dart';
 
 /// Theme and currency settings screen.
 class ThemeCurrencyScreen extends ConsumerWidget {
@@ -14,7 +13,6 @@ class ThemeCurrencyScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final settings = ref.watch(settingsControllerProvider);
 
     return Scaffold(

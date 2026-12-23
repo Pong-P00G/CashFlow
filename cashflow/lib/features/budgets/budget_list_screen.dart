@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:go_router/go_router.dart';
-import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/budget.dart';
 import '../../providers/finance_providers.dart';
@@ -15,7 +14,6 @@ class BudgetListScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final theme = Theme.of(context);
     final budgetsState = ref.watch(budgetsControllerProvider);
 
     return AsyncValueView<List<Budget>>(
@@ -56,7 +54,6 @@ class _BudgetCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final spent = ref.watch(budgetSpentProvider)[budget.budgetId] ?? 0;
-    final remaining = budget.amount - spent;
     final categories = ref.watch(categoriesByIdProvider);
     final category = categories[budget.categoryId];
 

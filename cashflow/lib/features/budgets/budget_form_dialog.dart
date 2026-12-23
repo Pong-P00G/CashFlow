@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/api_exception.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/budget.dart';
 import '../../models/category.dart';
-import '../../core/utils/formatters.dart';
 import '../../models/enums.dart';
 import '../../providers/finance_providers.dart';
 import '../../providers/settings_providers.dart';
@@ -170,7 +168,7 @@ class _BudgetFormDialogState extends ConsumerState<BudgetFormDialog> {
               ),
               const SizedBox(height: 6),
               DropdownButtonFormField<int>(
-                value: _categoryId,
+                initialValue: _categoryId,
                 isExpanded: true,
                 decoration: const InputDecoration(
                   hintText: 'Select expense category',
@@ -195,7 +193,7 @@ class _BudgetFormDialogState extends ConsumerState<BudgetFormDialog> {
               ),
               const SizedBox(height: 6),
               DropdownButtonFormField<BudgetPeriodType>(
-                value: _periodType,
+                initialValue: _periodType,
                 isExpanded: true,
                 items: [
                   for (final type in BudgetPeriodType.values)

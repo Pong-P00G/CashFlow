@@ -87,6 +87,11 @@ class SelectedReportMonthController extends Notifier<DateTime> {
     final next = DateTime(state.year, state.month + 1, 1);
     if (!next.isAfter(currentMonth)) state = next;
   }
+
+  void currentMonth() {
+    final now = DateTime.now();
+    state = DateTime(now.year, now.month, 1);
+  }
 }
 
 final selectedMonthSummaryProvider = Provider<MonthSummary>((ref) {

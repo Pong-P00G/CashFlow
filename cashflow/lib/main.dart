@@ -1,4 +1,5 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -31,13 +32,20 @@ class CashFlowApp extends ConsumerWidget {
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Firebase if configured
+  // Initialize Firebase if configured. Android and iOS can also read the
+  // native config files (google-services.json / GoogleService-Info.plist),
+  // so try the default app there when no --dart-define values are set.
   bool firebaseReady = false;
   try {
     if (DefaultFirebaseOptions.isConfigured) {
       await Firebase.initializeApp(
         options: DefaultFirebaseOptions.currentPlatform,
       );
+      firebaseReady = true;
+    } else if (!kIsWeb &&
+        (defaultTargetPlatform == TargetPlatform.android ||
+            defaultTargetPlatform == TargetPlatform.iOS)) {
+      await Firebase.initializeApp();
       firebaseReady = true;
     }
   } catch (e) {

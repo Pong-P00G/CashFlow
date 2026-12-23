@@ -3,33 +3,80 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/network/api_exception.dart';
-import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
-import '../../models/app_user.dart';
 import '../../providers/auth_providers.dart';
 import '../../providers/core_providers.dart';
-import '../../providers/settings_providers.dart';
 import '../../widgets/app_snackbar.dart';
-import '../../widgets/async_value_view.dart';
 import '../../widgets/primary_button.dart';
 
 /// Profile screen: avatar, editable name/phone, sign-out.
-class ProfileScreen extends ConsumerWidget {
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
+  final _nameController = TextEditingController();
+  final _phoneController = TextEditingController();
+  bool _filled = false;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _phoneController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save(int userId) async {
+    setState(() => _saving = true);
+    try {
+      await ref.read(userServiceProvider).updateProfile(
+            userId,
+            username: _nameController.text,
+            phoneNumber: _phoneController.text,
+          );
+      ref.invalidate(profileProvider);
+      if (!mounted) return;
+      showAppSnackBar(context, 'Profile saved');
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      showAppSnackBar(context, error.message, isError: true);
+    } catch (_) {
+      if (!mounted) return;
+      showAppSnackBar(context, 'Could not save the profile. Try again.',
+          isError: true);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _signOut() async {
+    final error = await ref.read(authControllerProvider.notifier).signOut();
+    if (!mounted) return;
+    if (error != null) {
+      showAppSnackBar(context, error, isError: true);
+    } else {
+      context.go('/login');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final userState = ref.watch(profileProvider);
-    final isAuthenticated = ref.watch(isAuthenticatedProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
       body: userState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, stack) => Center(
-          child: Text(error is ApiException ? error.message : 'Something went wrong.'),
+          child: Text(
+            error is ApiException ? error.message : 'Something went wrong.',
+          ),
         ),
         data: (user) {
           if (user == null) {
@@ -43,10 +90,16 @@ class ProfileScreen extends ConsumerWidget {
             );
           }
 
+          if (!_filled) {
+            _nameController.text = user.username ?? '';
+            _phoneController.text = user.phoneNumber ?? '';
+            _filled = true;
+          }
+
           return SingleChildScrollView(
             padding: const EdgeInsets.all(16),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Avatar
                 Center(
@@ -54,7 +107,7 @@ class ProfileScreen extends ConsumerWidget {
                     radius: 50,
                     backgroundColor: scheme.primary,
                     foregroundColor: scheme.onPrimary,
-                    child: Icon(
+                    child: const Icon(
                       Icons.person_rounded,
                       size: 48,
                     ),
@@ -62,7 +115,7 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.lg),
 
-                // Name
+                // Name (display)
                 Text(
                   user.displayName,
                   style: theme.textTheme.titleLarge?.copyWith(
@@ -81,52 +134,29 @@ class ProfileScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.lg),
 
                 // Editable info
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        initialValue: user.username ?? '',
-                        decoration: const InputDecoration(labelText: 'Name'),
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Enter a name.';
-                          }
-                          return null;
-                        },
-                      ),
-                    ),
-                  ],
+                TextFormField(
+                  controller: _nameController,
+                  decoration: const InputDecoration(labelText: 'Name'),
+                  textInputAction: TextInputAction.next,
                 ),
                 const SizedBox(height: AppSpacing.md),
-
-                // Phone
                 TextFormField(
-                  initialValue: user.phoneNumber ?? '',
+                  controller: _phoneController,
                   decoration: const InputDecoration(labelText: 'Phone'),
                   keyboardType: TextInputType.phone,
-                  validator: (value) {
-                    if (value != null && !value.contains('@') && value.isNotEmpty &&
-                        !value.contains('+')) {
-                      return 'Enter a valid phone number.';
-                    }
-                    return null;
-                  },
+                  textInputAction: TextInputAction.done,
                 ),
-                const SizedBox(height: AppSpacing.xxl),
-
-                // Sign out
+                const SizedBox(height: AppSpacing.xl),
+                PrimaryButton(
+                  label: 'Save profile',
+                  loading: _saving,
+                  onPressed: () => _save(user.userId),
+                ),
+                const SizedBox(height: AppSpacing.xl),
                 Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: () async {
-                      final error = await ref.read(authControllerProvider.notifier).signOut();
-                      if (!context.mounted) return;
-                      if (error != null) {
-                        showAppSnackBar(context, error, isError: true);
-                      } else {
-                        context.go('/login');
-                      }
-                    },
+                    onPressed: _signOut,
                     child: Text(
                       'Sign out',
                       style: theme.textTheme.bodyMedium?.copyWith(
