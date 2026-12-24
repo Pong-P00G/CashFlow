@@ -1,15 +1,8 @@
-import com.google.gms.googleservices.GoogleServicesPlugin.MissingGoogleServicesStrategy
-
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
     id("com.google.gms.google-services")
-}
-
-googleServices {
-    // Keep the build working until google-services.json is added to app/.
-    missingGoogleServicesStrategy = MissingGoogleServicesStrategy.WARN
 }
 
 android {

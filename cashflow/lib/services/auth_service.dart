@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -93,6 +94,16 @@ class AuthService {
 
   Future<void> signInWithGoogle() async {
     final auth = _requireAuth();
+    // google_sign_in does not support authenticate() on the web. Use the
+    // Firebase Auth popup there instead.
+    if (kIsWeb) {
+      try {
+        await auth.signInWithPopup(GoogleAuthProvider());
+      } on FirebaseAuthException catch (error) {
+        throw AuthException(_mapError(error));
+      }
+      return;
+    }
     try {
       final google = GoogleSignIn.instance;
       if (!_googleInitialized) {
@@ -134,6 +145,17 @@ class AuthService {
 
   Future<void> signInWithFacebook() async {
     final auth = _requireAuth();
+    // The Facebook web SDK needs a Facebook app ID that this project does
+    // not set, so use the Firebase Auth popup on the web. It reads the
+    // Facebook app settings from the Firebase console.
+    if (kIsWeb) {
+      try {
+        await auth.signInWithPopup(FacebookAuthProvider());
+      } on FirebaseAuthException catch (error) {
+        throw AuthException(_mapError(error));
+      }
+      return;
+    }
     try {
       final result = await FacebookAuth.instance.login();
       if (result.status == LoginStatus.cancelled) {
@@ -207,6 +229,11 @@ class AuthService {
       case 'cancelled-popup-request':
       case 'web-context-canceled':
         return 'Sign in cancelled.';
+      case 'popup-blocked':
+        return 'The sign-in popup was blocked. Allow popups and try again.';
+      case 'invalid-api-key':
+      case 'app-not-authorized':
+        return 'Firebase Auth settings are not valid. Check the Firebase console.';
       case 'unauthorized-domain':
         return 'This domain is not allowed in Firebase Auth.';
       case 'missing-or-invalid-nonce':

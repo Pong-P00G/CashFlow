@@ -30,8 +30,14 @@ class AppConfig {
   }
 
   static const googleClientId = String.fromEnvironment('GOOGLE_CLIENT_ID');
-  static const googleServerClientId =
-      String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
+
+  /// Web OAuth client ID from `google-services.json`. Android uses it as the
+  /// server client ID for Google Sign-In; override with `--dart-define`.
+  static const googleServerClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+    defaultValue:
+        '31608626255-1ch2iajme2jo6rnhbcikefosr1t8psd2.apps.googleusercontent.com',
+  );
 
   static const onboardingSeenKey = 'onboarding_seen';
   static const themeKey = 'theme_mode';

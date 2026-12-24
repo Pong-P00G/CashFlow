@@ -20,6 +20,7 @@ class CashFlowApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
 
     return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
       title: AppConfig.appName,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
