@@ -7,6 +7,7 @@ server/secret/
 server/secret/*.json
 *.pem
 *.key
+**/google-services.json
 
 # Python
 __pycache__/

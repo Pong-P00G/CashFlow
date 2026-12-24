@@ -34,8 +34,9 @@ migrate_working_dir/
 /coverage/
 
 # Firebase config (contains project keys)
-/android/app/google-services.json
+**/google-services.json
 /ios/Runner/GoogleService-Info.plist
+.google-service.json
 
 # Symbolication related
 app.*.symbols
