@@ -14,8 +14,7 @@ class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
 
   @override
-  ConsumerState<TransactionsScreen> createState() =>
-      _TransactionsScreenState();
+  ConsumerState<TransactionsScreen> createState() => _TransactionsScreenState();
 }
 
 class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
@@ -59,7 +58,8 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             if (_query.isEmpty) return true;
             final query = _query.toLowerCase();
             final category =
-                categories[transaction.categoryId]?.categoryName.toLowerCase() ??
+                categories[transaction.categoryId]?.categoryName
+                    .toLowerCase() ??
                 '';
             return transaction.title.toLowerCase().contains(query) ||
                 category.contains(query) ||
@@ -85,8 +85,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: TextField(
                   controller: _searchController,
-                  onChanged: (value) =>
-                      setState(() => _query = value.trim()),
+                  onChanged: (value) => setState(() => _query = value.trim()),
                   textInputAction: TextInputAction.search,
                   decoration: InputDecoration(
                     hintText: 'Search transactions',
@@ -150,7 +149,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                 : 'No matching transactions',
                             message: transactions.isEmpty
                                 ? 'Add your first income or expense to '
-                                    'get started.'
+                                      'get started.'
                                 : 'Try a different search or filter.',
                             actionLabel: transactions.isEmpty
                                 ? 'Add transaction'
@@ -169,10 +168,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                           final row = rows[index];
                           if (row is String) {
                             return Padding(
-                              padding: const EdgeInsets.only(
-                                top: 8,
-                                bottom: 6,
-                              ),
+                              padding: const EdgeInsets.only(top: 8, bottom: 6),
                               child: Text(
                                 row,
                                 style: theme.textTheme.labelLarge?.copyWith(
@@ -186,6 +182,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                             padding: const EdgeInsets.only(bottom: 8),
                             child: TransactionTile(
                               transaction: transaction,
+                              showDate: false,
                               onTap: () => context.push(
                                 '/transactions/${transaction.id}',
                               ),

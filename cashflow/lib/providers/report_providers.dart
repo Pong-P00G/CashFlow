@@ -124,16 +124,18 @@ final monthlyTotalsProvider = Provider<List<MonthTotals>>((ref) {
   ];
 });
 
-/// Expense totals per category for the selected month, largest first.
-final categoryBreakdownProvider = Provider<List<CategorySlice>>((ref) {
-  final month = ref.watch(selectedReportMonthProvider);
-  final transactions = ref.watch(sortedTransactionsProvider);
-  final categories =
-      ref.watch(categoriesByIdProvider);
-
+/// Category totals for one transaction type in the selected month, largest
+/// first, capped at six rows plus an "Other" slice.
+List<CategorySlice> _categoryBreakdown({
+  required DateTime month,
+  required List<TransactionModel> transactions,
+  required Map<int, Category> categories,
+  required TransactionType type,
+  required List<Color> fallbackColors,
+}) {
   final totals = <int, double>{};
   for (final item in transactions) {
-    if (item.type != TransactionType.expense) continue;
+    if (item.type != type) continue;
     if (item.status == TransactionStatus.failed) continue;
     if (item.transactionDate.year != month.year ||
         item.transactionDate.month != month.month) {
@@ -151,9 +153,7 @@ final categoryBreakdownProvider = Provider<List<CategorySlice>>((ref) {
     final Category? category = categories[entry.key];
     final color = category?.color != null
         ? AppColors.fromHex(category!.color)
-        : AppColors.fromHex(
-            AppColors.swatches[swatch % AppColors.swatches.length],
-          );
+        : fallbackColors[swatch % fallbackColors.length];
     swatch++;
     slices.add(
       CategorySlice(
@@ -167,12 +167,52 @@ final categoryBreakdownProvider = Provider<List<CategorySlice>>((ref) {
   if (entries.length > 6) {
     final rest = entries.skip(6).fold<double>(0, (sum, e) => sum + e.value);
     slices.add(
-      CategorySlice(
-        name: 'Other',
-        amount: rest,
-        color: AppColors.inkSoft,
-      ),
+      CategorySlice(name: 'Other', amount: rest, color: AppColors.inkSoft),
     );
   }
   return slices;
+}
+
+/// Expense totals per category for the selected month, largest first.
+final categoryBreakdownProvider = Provider<List<CategorySlice>>((ref) {
+  final month = ref.watch(selectedReportMonthProvider);
+  final transactions = ref.watch(sortedTransactionsProvider);
+  final categories = ref.watch(categoriesByIdProvider);
+
+  return _categoryBreakdown(
+    month: month,
+    transactions: transactions,
+    categories: categories,
+    type: TransactionType.expense,
+    fallbackColors: const [
+      AppColors.iris,
+      AppColors.coral,
+      AppColors.amber,
+      AppColors.sky,
+      AppColors.royal,
+      AppColors.emerald,
+    ],
+  );
+});
+
+/// Income totals per category for the selected month, largest first.
+final incomeBreakdownProvider = Provider<List<CategorySlice>>((ref) {
+  final month = ref.watch(selectedReportMonthProvider);
+  final transactions = ref.watch(sortedTransactionsProvider);
+  final categories = ref.watch(categoriesByIdProvider);
+
+  return _categoryBreakdown(
+    month: month,
+    transactions: transactions,
+    categories: categories,
+    type: TransactionType.income,
+    fallbackColors: const [
+      AppColors.emerald,
+      AppColors.royal,
+      AppColors.iris,
+      AppColors.sky,
+      AppColors.amber,
+      AppColors.coral,
+    ],
+  );
 });

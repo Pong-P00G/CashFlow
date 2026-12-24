@@ -29,6 +29,7 @@ Run all commands from `server/`.
    | `FIREBASE_CREDENTIALS_JSON` | Firebase service-account JSON on one line. |
    | `FIREBASE_CREDENTIALS` | Path to the Firebase service-account JSON file. Use it instead of `FIREBASE_CREDENTIALS_JSON`. |
    | `CORS_ORIGINS` | Comma-separated allowed origins. Default is `http://localhost:3000,http://127.0.0.1:3000`. |
+   | `CORS_ORIGIN_REGEX` | Regex for allowed origins. Default allows `localhost` / `127.0.0.1` / `[::1]` on any port for local web dev; set to an empty value to disable. |
    | `DEBUG` | `true` turns on SQL logging. |
    | `AUTO_CREATE_SCHEMA` | `true` lets the app call `create_all` at startup. Use Alembic instead in deployments. |
 

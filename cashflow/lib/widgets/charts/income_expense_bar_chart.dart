@@ -1,11 +1,14 @@
+import 'dart:math' as math;
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../providers/report_providers.dart';
 
-/// Grouped bars: income (green) and expense (red) for each month.
+/// Grouped bars: income (green) and expenses (red) for each month.
 class IncomeExpenseBarChart extends StatelessWidget {
   const IncomeExpenseBarChart({
     super.key,
@@ -30,7 +33,7 @@ class IncomeExpenseBarChart extends StatelessWidget {
     final interval = maxY / 4;
 
     return SizedBox(
-      height: 220,
+      height: 214,
       child: BarChart(
         BarChartData(
           minY: 0,
@@ -41,8 +44,9 @@ class IncomeExpenseBarChart extends StatelessWidget {
             drawVerticalLine: false,
             horizontalInterval: interval,
             getDrawingHorizontalLine: (value) => FlLine(
-              color: scheme.outlineVariant,
+              color: scheme.outlineVariant.withValues(alpha: 0.9),
               strokeWidth: 1,
+              dashArray: const [4, 5],
             ),
           ),
           borderData: FlBorderData(show: false),
@@ -77,19 +81,25 @@ class IncomeExpenseBarChart extends StatelessWidget {
             bottomTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
-                reservedSize: 26,
+                reservedSize: 28,
                 interval: 1,
                 getTitlesWidget: (value, meta) {
                   final index = value.round();
                   if (index < 0 || index >= totals.length) {
                     return const SizedBox.shrink();
                   }
+                  final isCurrent = index == totals.length - 1;
                   return Padding(
-                    padding: const EdgeInsets.only(top: 6),
+                    padding: const EdgeInsets.only(top: 8),
                     child: Text(
                       Formatters.shortMonth(totals[index].month),
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                        color: isCurrent
+                            ? scheme.primary
+                            : scheme.onSurfaceVariant,
+                        fontWeight: isCurrent
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                       ),
                     ),
                   );
@@ -101,19 +111,29 @@ class IncomeExpenseBarChart extends StatelessWidget {
             for (var i = 0; i < totals.length; i++)
               BarChartGroupData(
                 x: i,
-                barsSpace: 4,
+                barsSpace: 5,
                 barRods: [
                   BarChartRodData(
                     toY: totals[i].income,
                     color: scheme.positive,
-                    width: 8,
-                    borderRadius: BorderRadius.circular(4),
+                    width: 9,
+                    borderRadius: BorderRadius.circular(6),
+                    backDrawRodData: BackgroundBarChartRodData(
+                      show: true,
+                      toY: maxY,
+                      color: scheme.surfaceContainerLow,
+                    ),
                   ),
                   BarChartRodData(
                     toY: totals[i].expense,
                     color: scheme.negative,
-                    width: 8,
-                    borderRadius: BorderRadius.circular(4),
+                    width: 9,
+                    borderRadius: BorderRadius.circular(6),
+                    backDrawRodData: BackgroundBarChartRodData(
+                      show: true,
+                      toY: maxY,
+                      color: scheme.surfaceContainerLow,
+                    ),
                   ),
                 ],
               ),
@@ -125,27 +145,22 @@ class IncomeExpenseBarChart extends StatelessWidget {
 
   static double _niceCeil(double value) {
     if (value <= 0) return 100;
-    final magnitude = _pow10((value.abs().toString().length - 1));
+    final exponent = (math.log(value) / math.ln10).floor();
+    final magnitude = math.pow(10, exponent).toDouble();
     final normalized = value / magnitude;
-    double rounded;
+    final double rounded;
     if (normalized <= 1) {
       rounded = 1;
     } else if (normalized <= 2) {
       rounded = 2;
+    } else if (normalized <= 2.5) {
+      rounded = 2.5;
     } else if (normalized <= 5) {
       rounded = 5;
     } else {
       rounded = 10;
     }
     return rounded * magnitude;
-  }
-
-  static double _pow10(int exponent) {
-    var result = 1.0;
-    for (var i = 0; i < exponent; i++) {
-      result *= 10;
-    }
-    return result;
   }
 }
 
@@ -162,15 +177,16 @@ class IncomeExpenseLegend extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 10,
-            height: 10,
+            width: 9,
+            height: 9,
             decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           ),
           const SizedBox(width: 6),
           Text(
             label,
-            style: theme.textTheme.labelMedium?.copyWith(
+            style: theme.textTheme.labelSmall?.copyWith(
               color: scheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -179,9 +195,9 @@ class IncomeExpenseLegend extends StatelessWidget {
 
     return Row(
       children: [
-        item(AppColors.emerald, 'Income'),
-        const SizedBox(width: 16),
-        item(AppColors.expense, 'Expenses'),
+        item(scheme.positive, 'Income'),
+        const SizedBox(width: AppSpacing.lg),
+        item(scheme.negative, 'Expenses'),
       ],
     );
   }

@@ -26,6 +26,12 @@ class Settings(BaseSettings):
         "http://localhost:3000",
         "http://127.0.0.1:3000",
     ]
+    # Local web clients (Flutter web, Vite, etc.) often pick a random dev port.
+    # Allow loopback origins on any port by default; set to an empty string to
+    # disable regex matching and rely only on CORS_ORIGINS.
+    cors_origin_regex: str | None = (
+        r"^https?://(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$"
+    )
     cookie_secure: bool = False
     debug: bool = False
     # Signs the API's own access tokens. Override in every real deployment.
@@ -63,6 +69,14 @@ class Settings(BaseSettings):
             if v.startswith("["):
                 return json.loads(v)
             return [o.strip() for o in v.split(",") if o.strip()]
+        return v
+
+    @field_validator("cors_origin_regex", mode="before")
+    @classmethod
+    def empty_regex_is_none(cls, v):
+        if isinstance(v, str):
+            v = v.strip()
+            return v or None
         return v
 
 

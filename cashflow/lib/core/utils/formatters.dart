@@ -30,12 +30,17 @@ class Formatters {
     final info = AppCurrency.byCode(currency);
     final abs = amount.abs();
     final sign = amount < 0 ? '-' : '';
-    if (abs >= 1000000) {
-      return '$sign${info.symbol}${(abs / 1000000).toStringAsFixed(1)}M';
+    String scaled(double value, String suffix) {
+      final digits = value >= 100 ? 0 : 1;
+      var text = value.toStringAsFixed(digits);
+      if (text.endsWith('.0')) {
+        text = text.substring(0, text.length - 2);
+      }
+      return '$sign${info.symbol}$text$suffix';
     }
-    if (abs >= 10000) {
-      return '$sign${info.symbol}${(abs / 1000).toStringAsFixed(1)}k';
-    }
+
+    if (abs >= 1000000) return scaled(abs / 1000000, 'M');
+    if (abs >= 1000) return scaled(abs / 1000, 'k');
     return money(amount, currency: currency);
   }
 

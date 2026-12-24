@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -52,9 +53,32 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     final firebaseReady = ref.watch(firebaseInitializedProvider);
 
     return AuthScaffold(
+      eyebrow: 'Account help',
       title: 'Forgot password',
       subtitle: 'Enter your email and we will send you a reset link.',
       showBack: true,
+      footer: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 2,
+        children: [
+          Text(
+            'Remembered it?',
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
+          TextButton(
+            onPressed: loading ? null : () => context.go('/login'),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 36),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            child: const Text('Back to sign in'),
+          ),
+        ],
+      ),
       child: _sent
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -62,20 +86,30 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.xl),
                   decoration: BoxDecoration(
-                    color: scheme.primarySoft.withValues(alpha: 0.65),
+                    color: scheme.primarySoft,
                     borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
                   ),
                   child: Column(
                     children: [
-                      Icon(
-                        Icons.mark_email_read_outlined,
-                        size: 44,
-                        color: scheme.primary,
+                      Container(
+                        width: 58,
+                        height: 58,
+                        decoration: BoxDecoration(
+                          color: scheme.surface,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.mark_email_read_outlined,
+                          size: 28,
+                          color: scheme.primary,
+                        ),
                       ),
-                      const SizedBox(height: AppSpacing.md),
+                      const SizedBox(height: AppSpacing.lg),
                       Text(
                         'Check your inbox',
-                        style: theme.textTheme.titleMedium,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
@@ -83,6 +117,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                         'Follow the link to choose a new password.',
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: scheme.onSurfaceVariant,
+                          height: 1.5,
                         ),
                         textAlign: TextAlign.center,
                       ),

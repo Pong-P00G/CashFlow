@@ -59,11 +59,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     final firebaseReady = ref.watch(firebaseInitializedProvider);
 
     return AuthScaffold(
+      eyebrow: 'Get started',
       title: 'Create your account',
       subtitle: 'Start tracking your money in a few seconds.',
       showBack: true,
-      footer: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      footer: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 2,
         children: [
           Text(
             'Already have an account?',
@@ -73,6 +76,11 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           ),
           TextButton(
             onPressed: loading ? null : () => context.go('/login'),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 36),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
             child: const Text('Sign in'),
           ),
         ],

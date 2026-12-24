@@ -61,10 +61,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final firebaseReady = ref.watch(firebaseInitializedProvider);
 
     return AuthScaffold(
+      eyebrow: 'Sign in',
       title: 'Welcome back',
-      subtitle: 'Sign in to continue to your money.',
-      footer: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+      subtitle: 'Sign in to pick up right where your money left off.',
+      footer: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 2,
         children: [
           Text(
             'New to CashFlow?',
@@ -74,6 +77,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           ),
           TextButton(
             onPressed: loading ? null : () => context.go('/register'),
+            style: TextButton.styleFrom(
+              minimumSize: const Size(0, 36),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
             child: const Text('Create account'),
           ),
         ],

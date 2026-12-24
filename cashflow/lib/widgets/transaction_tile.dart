@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/theme/app_colors.dart';
 import '../core/theme/app_spacing.dart';
 import '../core/utils/formatters.dart';
 import '../models/enums.dart';
@@ -26,22 +27,27 @@ class TransactionTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final category = ref.watch(categoriesByIdProvider)[transaction.categoryId];
     final account = ref.watch(accountsByIdProvider)[transaction.accountId];
 
     final parts = <String>[
       category?.categoryName ?? transaction.type.label,
       if (account != null) account.accountName,
+      if (transaction.status != TransactionStatus.posted)
+        transaction.status.label,
     ];
 
     return AppCard(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      borderRadius: BorderRadius.circular(18),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       onTap: onTap,
       child: Row(
         children: [
           CategoryBadge(
             icon: category?.icon,
             colorHex: category?.color ?? _typeColor(transaction.type),
+            size: 42,
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -56,11 +62,9 @@ class TransactionTile extends ConsumerWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  transaction.status == TransactionStatus.posted
-                      ? parts.join(' · ')
-                      : '${parts.join(' · ')} · ${transaction.status.label}',
+                  parts.join(' · '),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                    color: scheme.onSurfaceVariant,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -83,7 +87,7 @@ class TransactionTile extends ConsumerWidget {
                 Text(
                   Formatters.date(transaction.transactionDate),
                   style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                    color: scheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -97,11 +101,24 @@ class TransactionTile extends ConsumerWidget {
   static String _typeColor(TransactionType type) {
     switch (type) {
       case TransactionType.income:
-        return '#059669';
+        return '#15B77E';
       case TransactionType.expense:
-        return '#DC2626';
+        return '#FF6B4A';
       case TransactionType.transfer:
-        return '#6366F1';
+        return '#6558F5';
     }
+  }
+}
+
+/// Keeps the semantic type colors available to other widgets that render
+/// transaction-like rows.
+Color transactionTypeColor(TransactionType type) {
+  switch (type) {
+    case TransactionType.income:
+      return AppColors.emerald;
+    case TransactionType.expense:
+      return AppColors.coral;
+    case TransactionType.transfer:
+      return AppColors.iris;
   }
 }

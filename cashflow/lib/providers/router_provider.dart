@@ -47,7 +47,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         return isLoggedIn ? '/home' : null;
       }
 
-      final isAuthScreen = location == '/login' ||
+      final isAuthScreen =
+          location == '/login' ||
           location == '/register' ||
           location == '/forgot-password';
       if (isAuthScreen) {
@@ -74,10 +75,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
 
       // Auth routes
-      GoRoute(
-        path: '/login',
-        builder: (context, state) => const LoginScreen(),
-      ),
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(
         path: '/register',
         builder: (context, state) => const RegisterScreen(),
@@ -125,18 +123,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               ),
             ],
           ),
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: '/settings',
-                builder: (context, state) => const SettingsScreen(),
-              ),
-            ],
-          ),
         ],
       ),
 
       // Detail and form routes (pushed above the shell)
+      GoRoute(
+        path: '/settings',
+        builder: (context, state) => const SettingsScreen(),
+      ),
       GoRoute(
         path: '/accounts',
         builder: (context, state) => const AccountsScreen(),
@@ -184,10 +178,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const CreateGoalScreen(),
       ),
     ],
-    errorBuilder: (context, state) => Scaffold(
-      body: Center(
-        child: Text('Page not found: ${state.uri}'),
-      ),
-    ),
+    errorBuilder: (context, state) =>
+        Scaffold(body: Center(child: Text('Page not found: ${state.uri}'))),
   );
 });

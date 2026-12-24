@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/icon_utils.dart';
 
-/// Round colored icon used for categories and accounts.
+/// Rounded tinted icon tile used for categories, accounts and list rows.
 class CategoryBadge extends StatelessWidget {
   const CategoryBadge({
     super.key,
     this.icon,
     this.colorHex,
     this.iconData,
-    this.size = 42,
+    this.size = 44,
   });
 
   final String? icon;
@@ -29,8 +29,8 @@ class CategoryBadge extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: baseColor.withValues(alpha: 0.14),
-        shape: BoxShape.circle,
+        color: baseColor.withValues(alpha: 0.13),
+        borderRadius: BorderRadius.circular(size * 0.34),
       ),
       child: Icon(
         iconData ?? IconUtils.category(icon),
@@ -57,13 +57,15 @@ class AppProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final progress = value.clamp(0.0, 1.0);
+    final colorValue = color ?? scheme.primary;
     return ClipRRect(
       borderRadius: BorderRadius.circular(height),
       child: LinearProgressIndicator(
-        value: value.clamp(0.0, 1.0),
+        value: progress,
         minHeight: height,
-        backgroundColor: scheme.surfaceContainerHighest,
-        valueColor: AlwaysStoppedAnimation<Color>(color ?? scheme.primary),
+        backgroundColor: scheme.surfaceContainerHigh,
+        valueColor: AlwaysStoppedAnimation<Color>(colorValue),
       ),
     );
   }
