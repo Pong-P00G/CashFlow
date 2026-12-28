@@ -84,7 +84,9 @@ final routerProvider = Provider<GoRouter>((ref) {
 
       // Onboarding: only for signed-out users on first run.
       if (location == '/onboarding') {
-        return isLoggedIn ? '/home' : null;
+        if (isLoggedIn) return '/home';
+        if (onboardingSeen) return '/login';
+        return null;
       }
 
       final isAuthScreen =
@@ -215,7 +217,19 @@ final routerProvider = Provider<GoRouter>((ref) {
               state,
               Scaffold(
                 appBar: AppBar(title: const Text('Transaction details')),
-                body: const Center(child: Text('Invalid transaction id')),
+                body: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('Invalid transaction id'),
+                      const SizedBox(height: 12),
+                      TextButton(
+                        onPressed: () => context.go('/transactions'),
+                        child: const Text('Back to transactions'),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             );
           }
@@ -223,6 +237,39 @@ final routerProvider = Provider<GoRouter>((ref) {
             context,
             state,
             TransactionDetailsRoute(id: id),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/transactions/:id/edit',
+        pageBuilder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '');
+          if (id == null) {
+            return _buildTransitionPage(
+              context,
+              state,
+              Scaffold(
+                appBar: AppBar(title: const Text('Edit transaction')),
+                body: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('Invalid transaction id'),
+                      const SizedBox(height: 12),
+                      TextButton(
+                        onPressed: () => context.go('/transactions'),
+                        child: const Text('Back to transactions'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }
+          return _buildTransitionPage(
+            context,
+            state,
+            TransactionFormScreen(transactionId: id),
           );
         },
       ),
@@ -237,7 +284,20 @@ final routerProvider = Provider<GoRouter>((ref) {
             _buildTransitionPage(context, state, const CreateGoalScreen()),
       ),
     ],
-    errorBuilder: (context, state) =>
-        Scaffold(body: Center(child: Text('Page not found: ${state.uri}'))),
+    errorBuilder: (context, state) => Scaffold(
+      body: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Page not found: ${state.uri}'),
+            const SizedBox(height: 12),
+            TextButton(
+              onPressed: () => context.go('/home'),
+              child: const Text('Go to home'),
+            ),
+          ],
+        ),
+      ),
+    ),
   );
 });

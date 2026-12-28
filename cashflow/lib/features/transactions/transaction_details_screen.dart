@@ -14,7 +14,6 @@ import '../../widgets/app_card.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/category_badge.dart';
 import '../../widgets/confirm_dialog.dart';
-import 'transaction_form_screen.dart';
 
 /// Displays transaction details and allows editing or deletion.
 class TransactionDetailsScreen extends ConsumerWidget {
@@ -62,14 +61,8 @@ class TransactionDetailsScreen extends ConsumerWidget {
           AppBarAction(
             icon: Icons.edit_outlined,
             tooltip: 'Edit transaction',
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) =>
-                      TransactionFormScreen(transactionId: transaction.id),
-                ),
-              );
-            },
+            onPressed: () =>
+                context.push('/transactions/${transaction.id}/edit'),
           ),
         ],
       ),
