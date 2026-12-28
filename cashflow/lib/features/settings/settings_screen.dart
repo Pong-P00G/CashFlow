@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/icons/app_icons.dart';
-import '../../core/l10n/app_localizations.dart';
+import '../../core/language/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../providers/auth_providers.dart';

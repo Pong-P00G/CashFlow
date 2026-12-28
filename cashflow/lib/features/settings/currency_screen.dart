@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/l10n/app_localizations.dart';
+import '../../core/language/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../models/currency.dart';
@@ -140,3 +140,4 @@ class _CurrencyOption extends StatelessWidget {
     );
   }
 }
+

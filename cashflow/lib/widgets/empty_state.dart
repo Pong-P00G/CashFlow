@@ -15,7 +15,7 @@ class EmptyState extends StatelessWidget {
     this.onAction,
   });
 
-  final Widget icon;
+  final Object icon;
   final String title;
   final String message;
   final String? actionLabel;
@@ -43,7 +43,9 @@ class EmptyState extends StatelessWidget {
                 ),
                 child: IconTheme.merge(
                   data: IconThemeData(color: scheme.primary, size: 34),
-                  child: icon,
+                  child: icon is Widget
+                      ? icon as Widget
+                      : Icon(icon as IconData, color: scheme.primary, size: 34),
                 ),
               ),
               const SizedBox(height: AppSpacing.xl),

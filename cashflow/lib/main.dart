@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/config/app_config.dart';
 import 'core/config/firebase_options.dart';
-import 'core/l10n/app_localizations.dart';
+import 'core/language/app_localizations.dart';
 import 'core/motion/app_motion.dart';
 import 'core/theme/app_theme.dart';
 import 'providers/router_provider.dart';

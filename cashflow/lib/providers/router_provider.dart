@@ -64,12 +64,13 @@ class _RouterRefreshNotifier extends ChangeNotifier {
 
 /// App router configuration.
 final routerProvider = Provider<GoRouter>((ref) {
-  final refresh = _RouterRefreshNotifier();
-  ref.listen(authStateChangesProvider, (_, _) => refresh.notify());
-  ref.listen(settingsControllerProvider, (_, _) => refresh.notify());
+  final refreshNotifier = _RouterRefreshNotifier();
+  ref.listen(authStateChangesProvider, (_, _) => refreshNotifier.notify());
+  ref.listen(settingsControllerProvider, (_, _) => refreshNotifier.notify());
+  ref.listen(onboardingSeenProvider, (_, _) => refreshNotifier.notify());
   final router = GoRouter(
     initialLocation: '/splash',
-    refreshListenable: refresh,
+    refreshListenable: refreshNotifier,
     redirect: (context, state) {
       final location = state.matchedLocation;
       final authState = ref.read(authStateChangesProvider);
@@ -313,8 +314,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     ),
   );
   ref.onDispose(() {
+    refreshNotifier.dispose();
     router.dispose();
-    refresh.dispose();
   });
   return router;
 });

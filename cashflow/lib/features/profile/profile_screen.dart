@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/l10n/app_localizations.dart';
+import '../../core/language/app_localizations.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -958,3 +958,4 @@ String _capitalize(String value) {
   if (text.isEmpty) return value;
   return '${text[0].toUpperCase()}${text.substring(1)}';
 }
+

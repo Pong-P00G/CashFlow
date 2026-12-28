@@ -17,6 +17,7 @@ async def lifespan(app: FastAPI):
     if settings.auto_create_schema:
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
+    init_firebase()
     yield
     await engine.dispose()
 
