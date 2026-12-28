@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/icons/app_icons.dart';
+import '../../core/motion/app_motion.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/formatters.dart';
@@ -56,138 +57,126 @@ class HomeScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      body: RefreshIndicator(
-        onRefresh: refresh,
-        edgeOffset: MediaQuery.paddingOf(context).top + 90,
-        color: scheme.primary,
-        backgroundColor: scheme.surface,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.zero,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              HeroBackdrop(
-                gradient: AppColors.heroGradient,
-                child: _HomeHero(
-                  greeting: _greeting(now),
-                  name: displayName,
-                  initials: initials,
-                  monthLabel: '${Formatters.shortMonth(now)} ${now.year}',
-                  totalBalance: totalBalance,
-                  accountCount: accounts.length,
-                  currency: settings.currencyCode,
-                  onProfile: () => context.push('/profile'),
-                  onSearch: () => context.go('/transactions'),
-                  onSettings: () => context.push('/settings'),
-                  onAddIncome: () => context.push('/transactions/add?type=income'),
-                  onAddExpense: () =>
-                      context.push('/transactions/add?type=expense'),
-                  onCategories: () => context.push('/categories'),
-                  onCopyBalance: () async {
-                    await Clipboard.setData(
-                      ClipboardData(
-                        text: Formatters.money(
-                          totalBalance,
-                          currency: settings.currencyCode,
-                        ),
-                      ),
-                    );
-                    if (!context.mounted) return;
-                    showAppSnackBar(context, 'Balance copied to clipboard');
-                  },
-                ),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.zero,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            HeroBackdrop(
+              gradient: AppColors.heroGradient,
+              child: _HomeHero(
+                greeting: _greeting(now),
+                name: displayName,
+                initials: initials,
+                monthLabel: '${Formatters.shortMonth(now)} ${now.year}',
+                totalBalance: totalBalance,
+                summary: currentMonthSummary,
+                currency: settings.currencyCode,
+                onProfile: () => context.push('/profile'),
+                onSettings: () => context.push('/settings'),
               ),
-              Transform.translate(
-                offset: const Offset(0, -30),
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: theme.scaffoldBackgroundColor,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(34),
+            ),
+            Transform.translate(
+              offset: const Offset(0, -30),
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: theme.scaffoldBackgroundColor,
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(34),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: scheme.softShadow,
+                      blurRadius: 26,
+                      offset: const Offset(0, -10),
+                      spreadRadius: -12,
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: scheme.softShadow,
-                        blurRadius: 26,
-                        offset: const Offset(0, -10),
-                        spreadRadius: -12,
-                      ),
-                    ],
-                  ),
-                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _AccountsPreview(
-                        accounts: accounts,
-                        balances: accountBalances,
-                        currency: settings.currencyCode,
-                      ),
-                      const SizedBox(height: 22),
-                      _InsightBanner(
-                        summary: currentMonthSummary,
-                        currency: settings.currencyCode,
-                        onTap: () => context.go('/reports'),
-                      ),
-                      const SizedBox(height: 24),
-                      SectionHeader(
-                        title: 'Recent transactions',
-                        actionLabel: 'See all',
-                        onAction: () => context.go('/transactions'),
-                      ),
-                      const SizedBox(height: 12),
-                      if (recent.isEmpty)
-                        AppCard(
-                          borderRadius: BorderRadius.circular(24),
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: EmptyState(
-                            icon: Icons.receipt_long_outlined,
-                            title: 'No transactions yet',
-                            message:
-                                'Add your first income or expense to get started.',
-                            actionLabel: 'Add transaction',
-                            onAction: () =>
-                                context.push('/transactions/add'),
-                          ),
-                        )
-                      else
-                        AppCard(
-                          borderRadius: BorderRadius.circular(24),
-                          padding: const EdgeInsets.symmetric(vertical: 4),
-                          child: Column(
-                            children: [
-                              for (var i = 0; i < recent.length; i++) ...[
-                                TransactionTile(
-                                  transaction: recent[i],
-                                  onTap: () => context.push(
-                                    '/transactions/${recent[i].id}',
-                                  ),
-                                ),
-                                if (i != recent.length - 1)
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 14,
-                                    ),
-                                    child: Divider(
-                                      height: 1,
-                                      color: scheme.outlineVariant.withValues(
-                                        alpha: 0.75,
-                                      ),
-                                    ),
-                                  ),
-                              ],
-                            ],
+                  ],
+                ),
+                padding: const EdgeInsets.fromLTRB(16, 28, 16, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _AccountsPreview(
+                      accounts: accounts,
+                      balances: accountBalances,
+                      currency: settings.currencyCode,
+                    ),
+                    const SizedBox(height: 22),
+                    _InsightBanner(
+                      summary: currentMonthSummary,
+                      currency: settings.currencyCode,
+                      onTap: () => context.go('/reports'),
+                    ),
+                    const SizedBox(height: 24),
+                    const SectionHeader(title: 'Quick actions'),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _QuickAction(
+                            icon: Icons.add_rounded,
+                            label: 'Add transaction',
+                            color: scheme.primary,
+                            background: scheme.primarySoft,
+                            onTap: () => context.push('/transactions/add'),
                           ),
                         ),
-                      const SizedBox(height: 12),
-                    ],
-                  ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _QuickAction(
+                            icon: Icons.account_balance_wallet_rounded,
+                            label: 'Accounts',
+                            color: AppColors.coral,
+                            background: scheme.negativeSoft,
+                            onTap: () => context.push('/accounts'),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _QuickAction(
+                            icon: Icons.category_rounded,
+                            label: 'Categories',
+                            color: AppColors.amber,
+                            background: scheme.warningSoft,
+                            onTap: () => context.push('/categories'),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 26),
+                    SectionHeader(
+                      title: 'Recent transactions',
+                      actionLabel: 'See all',
+                      onAction: () => context.go('/transactions'),
+                    ),
+                    const SizedBox(height: 12),
+                    if (recent.isEmpty)
+                      EmptyState(
+                        icon: Icons.receipt_long_outlined,
+                        title: 'No transactions yet',
+                        message:
+                            'Add your first income or expense to get started.',
+                        actionLabel: 'Add transaction',
+                        onAction: () => context.push('/transactions/add'),
+                      )
+                    else
+                      for (final transaction in recent)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: TransactionTile(
+                            transaction: transaction,
+                            onTap: () =>
+                                context.push('/transactions/${transaction.id}'),
+                          ),
+                        ),
+                    const SizedBox(height: 8),
+                  ],
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -239,98 +228,86 @@ class _HomeHero extends StatelessWidget {
     final theme = Theme.of(context);
     return SafeArea(
       bottom: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 58),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final compact = constraints.maxWidth < 360;
+          return Padding(
+            padding: EdgeInsets.fromLTRB(20, 12, 20, compact ? 52 : 58),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Material(
-                  color: Colors.white.withValues(alpha: 0.16),
-                  shape: CircleBorder(
-                    side: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.34),
-                    ),
-                  ),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: onProfile,
-                    child: SizedBox(
-                      width: 44,
-                      height: 44,
-                      child: Center(
-                        child: Text(
-                          initials,
-                          style: theme.textTheme.labelLarge?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
+                Row(
+                  children: [
+                    Material(
+                      color: Colors.white.withValues(alpha: 0.16),
+                      shape: CircleBorder(
+                        side: BorderSide(
+                          color: Colors.white.withValues(alpha: 0.34),
+                        ),
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: onProfile,
+                        child: SizedBox(
+                          width: 42,
+                          height: 42,
+                          child: Center(
+                            child: Text(
+                              initials,
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        greeting,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.72),
-                        ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            greeting,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.72),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            name,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
                       ),
-                      const SizedBox(height: 1),
-                      Text(
-                        name,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 8),
+                    _HeroIconButton(
+                      icon: AppIcons.settings(size: 20, color: Colors.white),
+                      tooltip: 'Settings',
+                      onTap: onSettings,
+                    ),
+                  ],
                 ),
                 const SizedBox(width: 10),
-                _HeroIconButton(
-                  icon: Icons.search_rounded,
-                  tooltip: 'Search transactions',
-                  onTap: onSearch,
-                ),
-                const SizedBox(width: 8),
-                _HeroIconButton(
-                  icon: Icons.settings_rounded,
-                  tooltip: 'Settings',
-                  onTap: onSettings,
-                ),
-              ],
-            ),
-            const SizedBox(height: 22),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Total balance',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.76),
-                      letterSpacing: 0.2,
-                    ),
-                  ),
-                ),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
-                    vertical: 5,
+                    vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.13),
+                    color: Colors.white.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(999),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.22),
+                      color: Colors.white.withValues(alpha: 0.24),
                     ),
                   ),
                   child: Row(
@@ -338,7 +315,7 @@ class _HomeHero extends StatelessWidget {
                     children: [
                       Icon(
                         Icons.calendar_today_rounded,
-                        size: 11,
+                        size: 12,
                         color: Colors.white.withValues(alpha: 0.86),
                       ),
                       const SizedBox(width: 5),
@@ -352,7 +329,21 @@ class _HomeHero extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SizedBox(width: 8),
+                _HeroIconButton(
+                  icon: Icons.settings_rounded,
+                  tooltip: 'Settings',
+                  onTap: onSettings,
+                ),
               ],
+            ),
+            const SizedBox(height: 28),
+            Text(
+              'Total balance',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: Colors.white.withValues(alpha: 0.78),
+                letterSpacing: 0.2,
+              ),
             ),
             const SizedBox(height: 4),
             FittedBox(
@@ -362,92 +353,35 @@ class _HomeHero extends StatelessWidget {
                 Formatters.money(totalBalance, currency: currency),
                 style: theme.textTheme.displaySmall?.copyWith(
                   color: Colors.white,
-                  fontSize: 38,
                   fontWeight: FontWeight.w700,
                   height: 1.1,
-                  letterSpacing: -1.2,
                   fontFeatures: AppTypography.tabularFigures,
                 ),
               ),
             ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Container(
-                  width: 28,
-                  height: 28,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.12),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.account_balance_wallet_rounded,
-                    size: 15,
-                    color: Colors.white.withValues(alpha: 0.9),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    accountCount == 0
-                        ? 'No accounts yet · add one to begin'
-                        : 'Across $accountCount '
-                              '${accountCount == 1 ? 'account' : 'accounts'}',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.80),
-                      fontWeight: FontWeight.w500,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-                if (accountCount > 0)
-                  Tooltip(
-                    message: 'Copy balance',
-                    child: Material(
-                      color: Colors.transparent,
-                      shape: const CircleBorder(),
-                      clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: onCopyBalance,
-                        child: Padding(
-                          padding: const EdgeInsets.all(6),
-                          child: Icon(
-                            Icons.copy_rounded,
-                            size: 15,
-                            color: Colors.white.withValues(alpha: 0.82),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 22),
             Row(
               children: [
                 Expanded(
-                  child: _HeroActionPill(
-                    label: 'Add income',
+                  child: _HeroStat(
+                    label: 'Income',
+                    amount: summary.income,
+                    currency: currency,
                     icon: Icons.south_west_rounded,
-                    primary: true,
-                    onTap: onAddIncome,
+                    iconColor: const Color(0xFF0A7F5B),
+                    iconBackground: const Color(0xFFA9F0DA),
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Expanded(
-                  child: _HeroActionPill(
-                    label: 'Add expense',
+                  child: _HeroStat(
+                    label: 'Expense',
+                    amount: summary.expense,
+                    currency: currency,
                     icon: Icons.north_east_rounded,
-                    primary: false,
-                    onTap: onAddExpense,
+                    iconColor: const Color(0xFFB13A22),
+                    iconBackground: const Color(0xFFFFD3C8),
                   ),
-                ),
-                const SizedBox(width: 10),
-                _HeroCircleAction(
-                  icon: Icons.grid_view_rounded,
-                  tooltip: 'Categories',
-                  onTap: onCategories,
                 ),
               ],
             ),
@@ -465,7 +399,7 @@ class _HeroIconButton extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final Widget icon;
   final String tooltip;
   final VoidCallback onTap;
 
@@ -484,12 +418,7 @@ class _HeroIconButton extends StatelessWidget {
           child: SizedBox(
             width: 42,
             height: 42,
-            child: Icon(
-              icon,
-              color: Colors.white,
-              size: 20,
-              semanticLabel: tooltip,
-            ),
+            child: icon,
           ),
         ),
       ),
@@ -500,26 +429,25 @@ class _HeroIconButton extends StatelessWidget {
 class _HeroActionPill extends StatelessWidget {
   const _HeroActionPill({
     required this.label,
+    required this.amount,
+    required this.currency,
     required this.icon,
-    required this.primary,
-    required this.onTap,
+    required this.iconColor,
+    required this.iconBackground,
   });
 
   final String label;
+  final double amount;
+  final String currency;
   final IconData icon;
-  final bool primary;
-  final VoidCallback onTap;
+  final Color iconColor;
+  final Color iconBackground;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final background = primary ? Colors.white : AppColors.iris;
-    final foreground = primary ? AppColors.ink : Colors.white;
-    final border = primary
-        ? BorderSide.none
-        : BorderSide(color: Colors.white.withValues(alpha: 0.18));
-
-    return DecoratedBox(
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
         boxShadow: [
@@ -531,32 +459,26 @@ class _HeroActionPill extends StatelessWidget {
           ),
         ],
       ),
-      child: Material(
-        color: background,
-        shape: StadiumBorder(side: border),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: SizedBox(
-            height: 48,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, size: 17, color: foreground),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: foreground,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12.5,
-                      ),
-                    ),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: iconBackground,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: iconColor, size: 18),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.76),
                   ),
                 ],
               ),
@@ -655,7 +577,7 @@ class _AccountsPreview extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.add_rounded, color: scheme.primary),
+            AppIcons.add(color: scheme.primary, size: 20),
           ],
         ),
       );
@@ -671,11 +593,11 @@ class _AccountsPreview extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         SizedBox(
-          height: 122,
+          height: 104,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
-            padding: const EdgeInsets.only(bottom: 2),
+            padding: const EdgeInsets.only(bottom: 4),
             itemCount: accounts.length,
             separatorBuilder: (_, _) => const SizedBox(width: 10),
             itemBuilder: (context, index) {
@@ -683,9 +605,9 @@ class _AccountsPreview extends StatelessWidget {
               final balance =
                   balances[account.accountId] ?? account.openingBalance;
               return SizedBox(
-                width: 156,
+                width: 152,
                 child: AppCard(
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(20),
                   padding: const EdgeInsets.all(13),
                   onTap: () => context.push('/accounts'),
                   shadow: [
@@ -704,7 +626,7 @@ class _AccountsPreview extends StatelessWidget {
                           CategoryBadge(
                             iconData: account.accountType.icon,
                             colorHex: account.color,
-                            size: 34,
+                            size: 32,
                           ),
                           const Spacer(),
                           Icon(
@@ -725,7 +647,7 @@ class _AccountsPreview extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      const SizedBox(height: 1),
+                      const SizedBox(height: 2),
                       FittedBox(
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
@@ -739,16 +661,6 @@ class _AccountsPreview extends StatelessWidget {
                             fontFeatures: AppTypography.tabularFigures,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 1),
-                      Text(
-                        '${account.accountType.label} · ${account.currencyCode}',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          fontSize: 10,
-                          color: scheme.onSurfaceVariant.withValues(alpha: 0.85),
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
@@ -952,6 +864,66 @@ class _InsightBanner extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.background,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+  final Color background;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return AppCard(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 14),
+      shadow: [
+        BoxShadow(
+          color: theme.colorScheme.softShadow,
+          blurRadius: 16,
+          offset: const Offset(0, 8),
+          spreadRadius: -11,
+        ),
+      ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: background,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(icon, color: color, size: 22),
+          ),
+          const SizedBox(height: 9),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurface,
+              fontWeight: FontWeight.w600,
+              height: 1.25,
+            ),
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:go_router/go_router.dart';
 
-import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../providers/workspace_providers.dart';
@@ -15,10 +14,16 @@ class MainShell extends ConsumerWidget {
   final StatefulNavigationShell navigationShell;
 
   void _select(int index) {
+    HapticFeedback.selectionClick();
     navigationShell.goBranch(
       index,
       initialLocation: index == navigationShell.currentIndex,
     );
+  }
+
+  void _add(BuildContext context) {
+    HapticFeedback.mediumImpact();
+    showAddTransactionSheet(context);
   }
 
   @override
@@ -30,7 +35,7 @@ class MainShell extends ConsumerWidget {
       bottomNavigationBar: _FloatingBottomBar(
         currentIndex: navigationShell.currentIndex,
         onSelected: _select,
-        onAdd: () => showAddTransactionSheet(context),
+        onAdd: () => _add(context),
       ),
     );
   }
@@ -41,35 +46,42 @@ class _NavItemData {
     required this.icon,
     required this.selectedIcon,
     required this.label,
+    this.compactLabel,
   });
 
-  final IconData icon;
-  final IconData selectedIcon;
+  /// Asset name (without extension) resolved through [AppIcons].
+  final String icon;
+  final String selectedIcon;
   final String label;
+
+  /// Shorter label shown on narrow phones so it never scales below a
+  /// comfortable reading size.
+  final String? compactLabel;
 }
 
 List<_NavItemData> _items(AppLocalizations l10n) {
   return [
     _NavItemData(
-      icon: Icons.home_outlined,
-      selectedIcon: Icons.home_rounded,
+      icon: 'home',
+      selectedIcon: 'home',
       label: l10n.home,
     ),
     _NavItemData(
-      icon: Icons.insights_outlined,
-      selectedIcon: Icons.insights_rounded,
+      icon: 'reports',
+      selectedIcon: 'reports',
       label: l10n.reports,
     ),
     _NavItemData(
-      icon: Icons.flag_outlined,
-      selectedIcon: Icons.flag_rounded,
+      icon: 'plan',
+      selectedIcon: 'plan',
       label: l10n.plan,
     ),
     _NavItemData(
-      icon: Icons.receipt_long_outlined,
-      selectedIcon: Icons.receipt_long_rounded,
+      icon: 'transactions',
+      selectedIcon: 'transactions',
       label: l10n.transactions,
     ),
+    compactLabel: 'Activity',
   ];
 }
 
@@ -96,68 +108,79 @@ class _FloatingBottomBar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: SizedBox(
           height: 76,
-          child: Stack(
-            alignment: Alignment.bottomCenter,
-            clipBehavior: Clip.none,
-            children: [
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: scheme.surface,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Keep a readable label on compact phones by switching the long
+              // "Transactions" tab to its shorter label.
+              final compact = constraints.maxWidth < 330;
+              return Stack(
+                alignment: Alignment.bottomCenter,
+                clipBehavior: Clip.none,
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: scheme.surface,
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
                   border: Border.all(color: scheme.outline),
                   boxShadow: [
                     BoxShadow(
                       color: scheme.softShadow,
                       blurRadius: 22,
-                      offset: const Offset(0, 8),
-                      spreadRadius: -8,
-                    ),
-                  ],
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
-                  clipBehavior: Clip.antiAlias,
-                  child: SizedBox(
-                    height: 64,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _NavButton(
-                            item: items[0],
-                            selected: currentIndex == 0,
-                            onTap: () => onSelected(0),
-                          ),
-                        ),
-                        Expanded(
-                          child: _NavButton(
-                            item: items[1],
-                            selected: currentIndex == 1,
-                            onTap: () => onSelected(1),
-                          ),
-                        ),
-                        const SizedBox(width: 68),
-                        Expanded(
-                          child: _NavButton(
-                            item: items[2],
-                            selected: currentIndex == 2,
-                            onTap: () => onSelected(2),
-                          ),
-                        ),
-                        Expanded(
-                          child: _NavButton(
-                            item: items[3],
-                            selected: currentIndex == 3,
-                            onTap: () => onSelected(3),
-                          ),
+                          offset: const Offset(0, 8),
+                          spreadRadius: -8,
                         ),
                       ],
                     ),
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(AppSpacing.radiusCard),
+                      clipBehavior: Clip.antiAlias,
+                      child: SizedBox(
+                        height: 64,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: _NavButton(
+                                item: items[0],
+                                compact: compact,
+                                selected: currentIndex == 0,
+                                onTap: () => onSelected(0),
+                              ),
+                            ),
+                            Expanded(
+                              child: _NavButton(
+                                item: items[1],
+                                compact: compact,
+                                selected: currentIndex == 1,
+                                onTap: () => onSelected(1),
+                              ),
+                            ),
+                            const SizedBox(width: 68),
+                            Expanded(
+                              child: _NavButton(
+                                item: items[2],
+                                compact: compact,
+                                selected: currentIndex == 2,
+                                onTap: () => onSelected(2),
+                              ),
+                            ),
+                            Expanded(
+                              child: _NavButton(
+                                item: items[3],
+                                compact: compact,
+                                selected: currentIndex == 3,
+                                onTap: () => onSelected(3),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              Positioned(top: 0, child: _CenterAddButton(onTap: onAdd)),
-            ],
+                  Positioned(top: 0, child: _CenterAddButton(onTap: onAdd)),
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -165,46 +188,70 @@ class _FloatingBottomBar extends StatelessWidget {
   }
 }
 
-class _NavButton extends StatelessWidget {
+class _NavButton extends StatefulWidget {
   const _NavButton({
     required this.item,
+    required this.compact,
     required this.selected,
     required this.onTap,
   });
 
   final _NavItemData item;
+  final bool compact;
   final bool selected;
   final VoidCallback onTap;
+
+  @override
+  State<_NavButton> createState() => _NavButtonState();
+}
+
+class _NavButtonState extends State<_NavButton> {
+  bool _pressed = false;
+
+  void _onTapDown(_) => setState(() => _pressed = true);
+  void _onTapUp(_) => setState(() => _pressed = false);
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final label = widget.compact
+        ? (widget.item.compactLabel ?? widget.item.label)
+        : widget.item.label;
+    final isSelected = widget.selected;
+    final iconSize = 20.0;
+    // Selected icon sits slightly larger; press pulls it back for tactile feedback.
+    final scale = isSelected ? 1.06 : 1.0;
+    final pressedScale = _pressed ? 0.88 : 1.0;
+
     return Semantics(
-      selected: selected,
+      selected: isSelected,
       button: true,
-      label: item.label,
+      label: widget.item.label,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: onTap,
+          onTap: widget.onTap,
+          onTapDown: _onTapDown,
+          onTapUp: _onTapUp,
+          onTapCancel: () => setState(() => _pressed = false),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
+                duration: AppMotion.of(context, const Duration(milliseconds: 180)),
                 curve: Curves.easeOut,
                 width: 38,
                 height: 26,
                 decoration: BoxDecoration(
-                  color: selected ? scheme.primary : Colors.transparent,
+                  color: isSelected ? scheme.primary : Colors.transparent,
                   borderRadius: BorderRadius.circular(9),
                 ),
                 child: Icon(
                   selected ? item.selectedIcon : item.icon,
-                  size: 19,
+                  size: 20,
                   color: selected
-                      ? scheme.onPrimary
+                      ? scheme.primary
                       : scheme.onSurfaceVariant.withValues(alpha: 0.9),
                 ),
               ),
@@ -215,18 +262,23 @@ class _NavButton extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 2),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Text(
-                      item.label,
-                      maxLines: 1,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontSize: 10,
-                        fontWeight: selected
+                    child: AnimatedDefaultTextStyle(
+                      duration: AppMotion.of(context, const Duration(milliseconds: 180)),
+                      curve: Curves.easeOut,
+                      style: (theme.textTheme.labelSmall ?? const TextStyle())
+                          .copyWith(
+                        fontSize: 10.5,
+                        fontWeight: isSelected
                             ? FontWeight.w700
                             : FontWeight.w500,
-                        color: selected
+                        color: isSelected
                             ? scheme.onSurface
                             : scheme.onSurfaceVariant,
                         height: 1.1,
+                      ),
+                      child: Text(
+                        label,
+                        maxLines: 1,
                       ),
                     ),
                   ),
@@ -240,29 +292,38 @@ class _NavButton extends StatelessWidget {
   }
 }
 
-class _CenterAddButton extends StatelessWidget {
+class _CenterAddButton extends StatefulWidget {
   const _CenterAddButton({required this.onTap});
 
   final VoidCallback onTap;
 
   @override
+  State<_CenterAddButton> createState() => _CenterAddButtonState();
+}
+
+class _CenterAddButtonState extends State<_CenterAddButton> {
+  bool _pressed = false;
+
+  void _onTapDown(_) => setState(() => _pressed = true);
+  void _onTapUp(_) => setState(() => _pressed = false);
+
+  @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final l10n = AppLocalizations.of(context);
     return Tooltip(
-      message: l10n.addTransaction,
+      message: 'Add transaction',
       child: Container(
-        width: 58,
-        height: 58,
+        width: 60,
+        height: 60,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: AppColors.coralGradient,
+          gradient: AppColors.primaryGradient,
           border: Border.all(color: scheme.surface, width: 3),
           boxShadow: [
             BoxShadow(
-              color: AppColors.iris.withValues(alpha: 0.34),
-              blurRadius: 18,
-              offset: const Offset(0, 8),
+              color: AppColors.iris.withValues(alpha: 0.36),
+              blurRadius: 20,
+              offset: const Offset(0, 9),
               spreadRadius: -6,
             ),
           ],
@@ -274,11 +335,11 @@ class _CenterAddButton extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             customBorder: const CircleBorder(),
-            child: Icon(
+            child: const Icon(
               Icons.add_rounded,
               color: Colors.white,
-              size: 28,
-              semanticLabel: l10n.addTransaction,
+              size: 30,
+              semanticLabel: 'Add transaction',
             ),
           ),
         ),

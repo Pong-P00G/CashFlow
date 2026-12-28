@@ -6,12 +6,14 @@ import '../../core/theme/app_spacing.dart';
 import '../../models/category.dart';
 import '../../models/enums.dart';
 import '../../providers/finance_providers.dart';
+import '../../widgets/app_bar_action.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/async_value_view.dart';
 import '../../widgets/category_badge.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
+import '../../core/icons/app_icons.dart';
 import 'category_dialogs.dart';
 
 /// Lists categories and lets the user add, edit and delete them.
@@ -69,9 +71,9 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       appBar: AppBar(
         title: const Text('Categories'),
         actions: [
-          IconButton(
+          AppBarAction(
+            icon: Icons.add_rounded,
             tooltip: 'Add category',
-            icon: const Icon(Icons.add_rounded),
             onPressed: _add,
           ),
         ],
@@ -112,7 +114,10 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                           .toList();
                 if (filtered.isEmpty) {
                   return EmptyState(
-                    icon: Icons.category_outlined,
+                    icon: AppIcons.category(
+                      size: 34,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                     title: categories.isEmpty
                         ? 'No categories yet'
                         : 'No categories of this type',
@@ -124,7 +129,12 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                   );
                 }
                 return ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    4,
+                    16,
+                    28 + MediaQuery.paddingOf(context).bottom,
+                  ),
                   itemCount: filtered.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
@@ -160,7 +170,6 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                           ),
                           IconButton(
                             tooltip: 'Edit category',
-                            visualDensity: VisualDensity.compact,
                             iconSize: 20,
                             color: scheme.onSurfaceVariant,
                             icon: const Icon(Icons.edit_outlined),
@@ -168,7 +177,6 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                           ),
                           IconButton(
                             tooltip: 'Delete category',
-                            visualDensity: VisualDensity.compact,
                             iconSize: 20,
                             color: scheme.onSurfaceVariant,
                             icon: const Icon(Icons.delete_outline_rounded),

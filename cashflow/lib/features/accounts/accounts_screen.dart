@@ -7,12 +7,14 @@ import '../../models/account.dart';
 import '../../providers/finance_providers.dart';
 import '../../providers/settings_providers.dart';
 import '../../widgets/amount_text.dart';
+import '../../widgets/app_bar_action.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/async_value_view.dart';
 import '../../widgets/category_badge.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
+import '../../core/icons/app_icons.dart';
 import 'account_dialogs.dart';
 
 /// Lists accounts and their current balances.
@@ -64,21 +66,23 @@ class AccountsScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Accounts'),
         actions: [
-          IconButton(
+          AppBarAction(
+            icon: Icons.add_rounded,
             tooltip: 'Add account',
-            icon: const Icon(Icons.add_rounded),
             onPressed: () => _add(context, ref),
           ),
         ],
       ),
       body: AsyncValueView<List<Account>>(
         value: accountsState,
-        onRetry: () =>
-            ref.read(accountsControllerProvider.notifier).refresh(),
+        onRetry: () => ref.read(accountsControllerProvider.notifier).refresh(),
         builder: (accounts) {
           if (accounts.isEmpty) {
             return EmptyState(
-              icon: Icons.account_balance_wallet_outlined,
+              icon: AppIcons.wallet(
+                size: 34,
+                color: Theme.of(context).colorScheme.primary,
+              ),
               title: 'No accounts yet',
               message:
                   'Add a wallet, bank account or card to record transactions.',
@@ -87,12 +91,18 @@ class AccountsScreen extends ConsumerWidget {
             );
           }
           return ListView.separated(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              8,
+              16,
+              28 + MediaQuery.paddingOf(context).bottom,
+            ),
             itemCount: accounts.length,
             separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (context, index) {
               final account = accounts[index];
-              final balance = balances[account.accountId] ?? account.openingBalance;
+              final balance =
+                  balances[account.accountId] ?? account.openingBalance;
               return AppCard(
                 padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
                 child: Row(
@@ -123,23 +133,29 @@ class AccountsScreen extends ConsumerWidget {
                       ),
                     ),
                     const SizedBox(width: AppSpacing.sm),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        AmountText(
-                          amount: balance,
-                          currency: account.currencyCode,
-                          style: theme.textTheme.titleSmall,
-                        ),
-                        IconButton(
-                          tooltip: 'Delete account',
-                          visualDensity: VisualDensity.compact,
-                          iconSize: 20,
-                          color: scheme.onSurfaceVariant,
-                          icon: const Icon(Icons.delete_outline_rounded),
-                          onPressed: () => _delete(context, ref, account),
-                        ),
-                      ],
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 132),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerRight,
+                            child: AmountText(
+                              amount: balance,
+                              currency: account.currencyCode,
+                              style: theme.textTheme.titleSmall,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'Delete account',
+                            iconSize: 20,
+                            color: scheme.onSurfaceVariant,
+                            icon: const Icon(Icons.delete_outline_rounded),
+                            onPressed: () => _delete(context, ref, account),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),

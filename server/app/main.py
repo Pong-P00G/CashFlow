@@ -13,9 +13,6 @@ from app.core.firebase import init_firebase
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Verify Firebase ID tokens sent by the clients. Without this the Firebase
-    # Admin SDK has no default app and every token check fails with 401.
-    init_firebase()
     # Schema comes from Alembic migrations. create_all is opt-in for local dev.
     if settings.auto_create_schema:
         async with engine.begin() as conn:

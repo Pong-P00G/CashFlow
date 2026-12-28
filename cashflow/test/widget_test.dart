@@ -21,8 +21,12 @@ void main() {
       ),
     );
     await tester.pump();
+    // Drain the splash screen's entrance animation timers before the test ends.
+    await tester.pump(const Duration(seconds: 1));
 
     // The app should build without errors.
     expect(find.byType(MaterialApp), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 }

@@ -7,6 +7,7 @@ import '../../models/budget.dart';
 import '../../providers/finance_providers.dart';
 import '../../widgets/async_value_view.dart';
 import '../../widgets/empty_state.dart';
+import '../../core/icons/app_icons.dart';
 
 /// Lists existing budgets with their spent/remaining amounts.
 class BudgetListScreen extends ConsumerWidget {
@@ -23,7 +24,10 @@ class BudgetListScreen extends ConsumerWidget {
       builder: (budgets) {
         if (budgets.isEmpty) {
           return EmptyState(
-            icon: Icons.savings_outlined,
+            icon: AppIcons.savings(
+              size: 34,
+              color: Theme.of(context).colorScheme.primary,
+            ),
             title: 'No budgets yet',
             message:
                 'Set spending limits for your categories to track progress.',

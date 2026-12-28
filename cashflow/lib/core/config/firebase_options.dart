@@ -10,15 +10,25 @@ import 'package:flutter/foundation.dart';
 class DefaultFirebaseOptions {
   DefaultFirebaseOptions._();
 
-  static const _apiKey = String.fromEnvironment('FIREBASE_API_KEY');
-  static const _appId = String.fromEnvironment('FIREBASE_APP_ID');
+  static const _apiKey = String.fromEnvironment(
+    'FIREBASE_API_KEY',
+  );
+  static const _appId = String.fromEnvironment(
+    'FIREBASE_APP_ID',
+  );
   static const _messagingSenderId = String.fromEnvironment(
     'FIREBASE_MESSAGING_SENDER_ID',
+    defaultValue: '31608626255',
   );
-  static const _projectId = String.fromEnvironment('FIREBASE_PROJECT_ID');
-  static const _authDomain = String.fromEnvironment('FIREBASE_AUTH_DOMAIN');
+  static const _projectId = String.fromEnvironment(
+    'FIREBASE_PROJECT_ID',
+  );
+  static const _authDomain = String.fromEnvironment(
+    'FIREBASE_AUTH_DOMAIN',
+  );
   static const _storageBucket = String.fromEnvironment(
     'FIREBASE_STORAGE_BUCKET',
+    defaultValue: 'cashflow-cf-46be3.firebasestorage.app',
   );
   static const _measurementId = String.fromEnvironment(
     'FIREBASE_MEASUREMENT_ID',
@@ -26,6 +36,8 @@ class DefaultFirebaseOptions {
   static const _iosClientId = String.fromEnvironment('FIREBASE_IOS_CLIENT_ID');
   static const _androidClientId = String.fromEnvironment(
     'FIREBASE_ANDROID_CLIENT_ID',
+    defaultValue:
+        '31608626255-1ch2iajme2jo6rnhbcikefosr1t8psd2.apps.googleusercontent.com',
   );
 
   // Web app: 1:31608626255:web:711b4261baf868d4cf9e3a
