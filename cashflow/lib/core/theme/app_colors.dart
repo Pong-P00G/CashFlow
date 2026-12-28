@@ -64,8 +64,8 @@ class AppColors {
   static const ink = Color(0xFF1C1A17);
   static const inkMuted = Color(0xFF6B665D);
   static const inkSoft = Color(0xFF9B958A);
-  static const border = Color(0xFFE6E0D4);
-  static const borderSoft = Color(0xFFF1ECE3);
+  static const border = Color(0xFFECE6DA);
+  static const borderSoft = Color(0xFFF5F1E9);
 
   // Dark surfaces — warm charcoal
   static const darkBackground = Color(0xFF100F0D);
@@ -73,8 +73,8 @@ class AppColors {
   static const darkSurfaceLow = Color(0xFF141310);
   static const darkInk = Color(0xFFF6F2E9);
   static const darkInkMuted = Color(0xFFA9A194);
-  static const darkBorder = Color(0xFF322E28);
-  static const darkBorderSoft = Color(0xFF25221D);
+  static const darkBorder = Color(0xFF2D2A24);
+  static const darkBorderSoft = Color(0xFF23201B);
 
   // Semantic finance colors
   static const income = emeraldStrong;

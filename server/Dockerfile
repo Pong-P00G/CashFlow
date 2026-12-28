@@ -20,9 +20,12 @@ COPY app ./app
 COPY alembic ./alembic
 COPY alembic.ini ./
 COPY scripts ./scripts
+COPY docker-entrypoint.sh ./docker-entrypoint.sh
 
 # Make sure the venv is on PATH
 ENV PATH="/app/.venv/bin:$PATH"
+
+RUN chmod +x /app/docker-entrypoint.sh
 
 EXPOSE 8000
 
