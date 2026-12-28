@@ -102,6 +102,23 @@ class AppLocalizations {
   String get light => _pick('Light', 'ភ្លឺ');
   String get dark => _pick('Dark', 'ងងឹត');
   String get system => _pick('System', 'តាមប្រព័ន្ធ');
+  String get appearanceHint => _pick(
+    'Choose how CashFlow looks on this device.',
+    'ជ្រើសរើសរបៀបដែល CashFlow បង្ហាញនៅឧបករណ៍នេះ។',
+  );
+  String get lightPreviewHint => _pick('Warm paper', 'ក្រដាសក្តៅ');
+  String get darkPreviewHint => _pick('Warm charcoal', 'ធ្យូងក្តៅ');
+  String get systemPreviewHint => _pick('Follow device', 'តាមឧបករណ៍');
+  String get reduceMotion => _pick('Reduce motion', 'កាត់បន្ថយចលនា');
+  String get reduceMotionHint => _pick(
+    'Shorten or remove transitions and animations.',
+    'បង្ខូច ឬលុបចោលការផ្លាស់ប្តូរ និងចលនា។',
+  );
+  String get currencyHint => _pick(
+    'Used for new accounts and totals.',
+    'ប្រើសម្រាប់គណនីថ្មី និងចំនួនសរុប។',
+  );
+  String get manage => _pick('Manage', 'គ្រប់គ្រង');
 
   // Profile screen
   String get overview => _pick('Overview', 'ទិដ្ឋភាពទូទៅ');
@@ -194,6 +211,8 @@ class AppLocalizations {
 
   // Navigation
   String get home => _pick('Home', 'ទំព័រដើម');
+  String get activity => _pick('Activity', 'សកម្មភាព');
+  String get insights => _pick('Insights', 'ការវិភាគ');
   String get reports => _pick('Reports', 'របាយការណ៍');
   String get plan => _pick('Plan', 'ផែនការ');
   String get transactions => _pick('Transactions', 'ប្រតិបត្តិការ');

@@ -41,9 +41,12 @@ class EmptyState extends StatelessWidget {
                   borderRadius: BorderRadius.circular(22),
                   border: Border.all(color: scheme.outline),
                 ),
-                child: icon is Widget
-                    ? icon as Widget
-                    : Icon(icon as IconData, color: scheme.primary, size: 34),
+                child: IconTheme.merge(
+                  data: IconThemeData(color: scheme.primary, size: 34),
+                  child: icon is Widget
+                      ? icon as Widget
+                      : Icon(icon as IconData, color: scheme.primary, size: 34),
+                ),
               ),
               const SizedBox(height: AppSpacing.xl),
               Text(

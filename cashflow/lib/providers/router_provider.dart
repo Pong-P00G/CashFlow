@@ -12,8 +12,10 @@ import '../features/categories/categories_screen.dart';
 import '../features/goals/create_goal_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
+import '../features/plan/upcoming_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/reports/reports_screen.dart';
+import '../features/settings/currency_screen.dart';
 import '../features/settings/delete_account_screen.dart';
 import '../features/settings/language_screen.dart';
 import '../features/settings/settings_screen.dart';
@@ -63,6 +65,9 @@ class _RouterRefreshNotifier extends ChangeNotifier {
 /// App router configuration.
 final routerProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier();
+  ref.listen(authStateChangesProvider, (_, _) => refreshNotifier.notify());
+  ref.listen(settingsControllerProvider, (_, _) => refreshNotifier.notify());
+  ref.listen(onboardingSeenProvider, (_, _) => refreshNotifier.notify());
   final router = GoRouter(
     initialLocation: '/splash',
     refreshListenable: refreshNotifier,
@@ -124,7 +129,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ForgotPasswordScreen(),
       ),
 
-      // Bottom navigation shell (Home, Reports, Budgets, Transactions, Settings)
+      // Bottom navigation shell: Home, Activity, +, Plan, Insights.
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return MainShell(navigationShell: navigationShell);
@@ -141,8 +146,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/reports',
-                builder: (context, state) => const ReportsScreen(),
+                path: '/transactions',
+                builder: (context, state) => const TransactionsScreen(),
               ),
             ],
           ),
@@ -157,8 +162,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/transactions',
-                builder: (context, state) => const TransactionsScreen(),
+                path: '/reports',
+                builder: (context, state) => const ReportsScreen(),
               ),
             ],
           ),
@@ -166,6 +171,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
 
       // Detail and form routes (pushed above the shell)
+      GoRoute(
+        path: '/upcoming',
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(context, state, const UpcomingScreen()),
+      ),
       GoRoute(
         path: '/settings',
         pageBuilder: (context, state) =>
@@ -190,6 +200,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/settings/theme',
         pageBuilder: (context, state) =>
             _buildTransitionPage(context, state, const ThemeCurrencyScreen()),
+      ),
+      GoRoute(
+        path: '/settings/currency',
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(context, state, const CurrencyScreen()),
       ),
       GoRoute(
         path: '/settings/language',
@@ -298,8 +313,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ),
   );
-  ref.listen(authStateChangesProvider, (_, _) => refreshNotifier.notify());
-  ref.listen(onboardingSeenProvider, (_, _) => refreshNotifier.notify());
   ref.onDispose(() {
     refreshNotifier.dispose();
     router.dispose();

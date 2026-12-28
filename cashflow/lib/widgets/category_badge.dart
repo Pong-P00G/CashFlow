@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/icons/app_icons.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/icon_utils.dart';
 
@@ -33,11 +34,18 @@ class CategoryBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.30),
         border: Border.all(color: baseColor.withValues(alpha: 0.16)),
       ),
-      child: Icon(
-        iconData ?? IconUtils.category(icon),
-        size: size * 0.46,
-        color: baseColor,
-      ),
+      child: iconData != null
+          ? Icon(iconData, size: size * 0.46, color: baseColor)
+          : AppIcons.categoryFor(
+              icon,
+              size: size * 0.46,
+              color: baseColor,
+              fallback: Icon(
+                IconUtils.category(icon),
+                size: size * 0.46,
+                color: baseColor,
+              ),
+            ),
     );
   }
 }

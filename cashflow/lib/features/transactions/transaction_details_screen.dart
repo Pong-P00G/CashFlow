@@ -1,25 +1,58 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_spacing.dart';
+import '../../core/theme/app_typography.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/icon_utils.dart';
 import '../../models/enums.dart';
 import '../../models/transaction.dart';
 import '../../providers/finance_providers.dart';
-import '../../widgets/amount_text.dart';
-import '../../widgets/app_bar_action.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_snackbar.dart';
-import '../../widgets/category_badge.dart';
 import '../../widgets/confirm_dialog.dart';
 
-/// Displays transaction details and allows editing or deletion.
+/// Shows one transaction with its amount, metadata and edit/delete actions.
 class TransactionDetailsScreen extends ConsumerWidget {
   const TransactionDetailsScreen({super.key, required this.transaction});
 
   final TransactionModel transaction;
+
+  bool _hasText(String? value) => value != null && value.trim().isNotEmpty;
+
+  void _edit(BuildContext context) {
+    context.push('/transactions/${transaction.id}/edit');
+  }
+
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      title: 'Delete transaction?',
+      message:
+          'Delete this ${transaction.type.label.toLowerCase()} transaction?',
+      confirmLabel: 'Delete',
+      destructive: true,
+    );
+    if (!confirmed || !context.mounted) return;
+    try {
+      await ref
+          .read(transactionsControllerProvider.notifier)
+          .delete(transaction.id);
+      if (!context.mounted) return;
+      showAppSnackBar(context, 'Transaction deleted');
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/transactions');
+      }
+    } on ApiException catch (error) {
+      if (!context.mounted) return;
+      showAppSnackBar(context, error.message, isError: true);
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,207 +70,190 @@ class TransactionDetailsScreen extends ConsumerWidget {
       TransactionType.expense => scheme.negative,
       TransactionType.transfer => scheme.accent,
     };
-
-    final rows = <(String, String)>[
-      ('Date', Formatters.dateTime(transaction.transactionDate)),
-      ('Type', transaction.type.label),
-      ('Category', category?.categoryName ?? 'Uncategorized'),
-      ('Account', account?.accountName ?? '—'),
-      if (transaction.type == TransactionType.transfer)
-        ('To account', destination?.accountName ?? '—'),
-      ('Merchant', transaction.merchantName ?? '—'),
-      ('Description', transaction.description ?? '—'),
-      ('Payment method', transaction.paymentMethod.label),
-      ('Status', transaction.status.label),
-      if (transaction.note != null) ('Note', transaction.note!),
-      if (transaction.locationName != null)
-        ('Location', transaction.locationName!),
-    ];
+    final signedPrefix = switch (transaction.type) {
+      TransactionType.income => '+',
+      TransactionType.expense => '-',
+      TransactionType.transfer => '',
+    };
+    final categoryColor = category == null
+        ? scheme.primary
+        : AppColors.fromHex(category.color, fallback: scheme.primary);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Transaction details'),
         actions: [
-          AppBarAction(
-            icon: Icons.edit_outlined,
+          IconButton(
             tooltip: 'Edit transaction',
-            onPressed: () =>
-                context.push('/transactions/${transaction.id}/edit'),
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => _edit(context),
+          ),
+          IconButton(
+            tooltip: 'Delete transaction',
+            icon: const Icon(Icons.delete_outline_rounded),
+            onPressed: () => _delete(context, ref),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      body: ListView(
         padding: EdgeInsets.fromLTRB(
           16,
           8,
           16,
-          28 + MediaQuery.paddingOf(context).bottom,
+          32 + MediaQuery.paddingOf(context).bottom,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppCard(
-              borderRadius: BorderRadius.circular(28),
-              padding: const EdgeInsets.fromLTRB(18, 22, 18, 20),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color.lerp(scheme.surface, typeColor, 0.10)!,
-                  scheme.surface,
-                ],
-              ),
-              shadow: [
-                BoxShadow(
-                  color: scheme.softShadow,
-                  blurRadius: 26,
-                  offset: const Offset(0, 12),
-                  spreadRadius: -14,
+        children: [
+          AppCard(
+            borderRadius: BorderRadius.circular(26),
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
+            child: Column(
+              children: [
+                Container(
+                  width: 58,
+                  height: 58,
+                  decoration: BoxDecoration(
+                    color: categoryColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(19),
+                  ),
+                  child: Icon(
+                    IconUtils.category(category?.icon),
+                    color: categoryColor,
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  category?.categoryName ?? 'Uncategorized',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 6),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    '$signedPrefix${Formatters.money(transaction.amount, currency: transaction.currencyCode)}',
+                    style: theme.textTheme.displaySmall?.copyWith(
+                      color: typeColor,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: AppTypography.tabularFigures,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  transaction.title,
+                  style: theme.textTheme.titleMedium,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  Formatters.dateTime(transaction.transactionDate),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.center,
                 ),
               ],
-              child: Column(
-                children: [
-                  CategoryBadge(
-                    icon: category?.icon,
-                    colorHex: category?.color,
-                    size: 58,
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    transaction.title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 6),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: AmountText(
-                      amount: transaction.amount,
-                      currency: transaction.currencyCode,
-                      type: transaction.type,
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: typeColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          switch (transaction.type) {
-                            TransactionType.income => Icons.south_west_rounded,
-                            TransactionType.expense => Icons.north_east_rounded,
-                            TransactionType.transfer =>
-                              Icons.swap_horiz_rounded,
-                          },
-                          size: 15,
-                          color: typeColor,
-                        ),
-                        const SizedBox(width: 5),
-                        Text(
-                          '${transaction.type.label} · '
-                          '${transaction.paymentMethod.label}',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: typeColor,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          AppCard(
+            borderRadius: BorderRadius.circular(24),
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                _DetailRow(
+                  icon: Icons.swap_vert_rounded,
+                  label: 'Type',
+                  value: transaction.type.label,
+                ),
+                const Divider(height: 1),
+                _DetailRow(
+                  icon: Icons.account_balance_wallet_outlined,
+                  label: 'Account',
+                  value: account?.accountName ?? '—',
+                ),
+                if (transaction.type == TransactionType.transfer) ...[
+                  const Divider(height: 1),
+                  _DetailRow(
+                    icon: Icons.swap_horiz_rounded,
+                    label: 'To account',
+                    value: destination?.accountName ?? '—',
                   ),
                 ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            AppCard(
-              borderRadius: BorderRadius.circular(26),
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: [
-                  for (var i = 0; i < rows.length; i++) ...[
-                    if (i > 0)
-                      Divider(
-                        height: 1,
-                        indent: 16,
-                        endIndent: 16,
-                        color: scheme.outlineVariant.withValues(alpha: 0.7),
-                      ),
-                    _DetailRow(label: rows[i].$1, value: rows[i].$2),
-                  ],
+                const Divider(height: 1),
+                _DetailRow(
+                  icon: Icons.payments_outlined,
+                  label: 'Payment method',
+                  value: transaction.paymentMethod.label,
+                ),
+                const Divider(height: 1),
+                _DetailRow(
+                  icon: Icons.flag_outlined,
+                  label: 'Status',
+                  value: transaction.status.label,
+                ),
+                if (_hasText(transaction.merchantName)) ...[
+                  const Divider(height: 1),
+                  _DetailRow(
+                    icon: Icons.storefront_outlined,
+                    label: 'Merchant',
+                    value: transaction.merchantName!.trim(),
+                  ),
                 ],
-              ),
+                if (_hasText(transaction.description)) ...[
+                  const Divider(height: 1),
+                  _DetailRow(
+                    icon: Icons.notes_rounded,
+                    label: 'Description',
+                    value: transaction.description!.trim(),
+                  ),
+                ],
+                if (_hasText(transaction.note)) ...[
+                  const Divider(height: 1),
+                  _DetailRow(
+                    icon: Icons.sticky_note_2_outlined,
+                    label: 'Note',
+                    value: transaction.note!.trim(),
+                  ),
+                ],
+                if (_hasText(transaction.locationName)) ...[
+                  const Divider(height: 1),
+                  _DetailRow(
+                    icon: Icons.location_on_outlined,
+                    label: 'Location',
+                    value: transaction.locationName!.trim(),
+                  ),
+                ],
+              ],
             ),
-            const SizedBox(height: 20),
-            if (transaction.type != TransactionType.transfer)
-              _buildDeleteButton(context, ref),
-          ],
-        ),
+          ),
+          const SizedBox(height: 20),
+          OutlinedButton.icon(
+            onPressed: () => _delete(context, ref),
+            icon: const Icon(Icons.delete_outline_rounded, size: 20),
+            label: const Text('Delete transaction'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: scheme.negative,
+              side: BorderSide(color: scheme.negative.withValues(alpha: 0.4)),
+            ),
+          ),
+        ],
       ),
-    );
-  }
-
-  Widget _buildDeleteButton(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
-    return OutlinedButton.icon(
-      onPressed: () async {
-        final confirmed = await showConfirmDialog(
-          context,
-          title: 'Delete transaction?',
-          message:
-              'Delete this ${transaction.type.label.toLowerCase()} transaction?',
-          confirmLabel: 'Delete',
-          destructive: true,
-        );
-        if (!confirmed || !context.mounted) return;
-        try {
-          await ref
-              .read(transactionsControllerProvider.notifier)
-              .delete(transaction.id);
-          if (!context.mounted) return;
-          showAppSnackBar(context, 'Transaction deleted');
-          if (context.canPop()) {
-            context.pop();
-          } else {
-            context.go('/transactions');
-          }
-        } on ApiException catch (error) {
-          if (!context.mounted) return;
-          showAppSnackBar(context, error.message, isError: true);
-        }
-      },
-      style: OutlinedButton.styleFrom(
-        foregroundColor: scheme.negative,
-        backgroundColor: scheme.negative.withValues(alpha: 0.06),
-        minimumSize: const Size.fromHeight(50),
-        side: BorderSide(color: scheme.negative.withValues(alpha: 0.32)),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        textStyle: Theme.of(context).textTheme.labelLarge
-            ?.copyWith(fontWeight: FontWeight.w700),
-      ),
-      icon: const Icon(Icons.delete_outlined, size: 20),
-      label: const Text('Delete transaction'),
     );
   }
 }
 
 class _DetailRow extends StatelessWidget {
-  const _DetailRow({required this.label, required this.value});
+  const _DetailRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
+  final IconData icon;
   final String label;
   final String value;
 
@@ -246,27 +262,33 @@ class _DetailRow extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 104,
-            child: Text(
-              label,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
+          Icon(icon, size: 20, color: scheme.onSurfaceVariant),
+          const SizedBox(width: AppSpacing.md),
           Expanded(
-            child: Text(
-              value,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                fontWeight: FontWeight.w600,
-              ),
-              textAlign: TextAlign.right,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

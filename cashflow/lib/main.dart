@@ -1,15 +1,16 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
-    hide GlobalMaterialLocalizations, GlobalCupertinoLocalizations;
+    show GlobalWidgetsLocalizations;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/config/app_config.dart';
 import 'core/config/firebase_options.dart';
 import 'core/language/app_localizations.dart';
+import 'core/motion/app_motion.dart';
 import 'core/theme/app_theme.dart';
 import 'providers/router_provider.dart';
 import 'providers/core_providers.dart';
@@ -37,6 +38,10 @@ class CashFlowApp extends ConsumerWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
+      builder: (context, child) => MotionScope(
+        reduceMotion: settings.reduceMotion,
+        child: child ?? const SizedBox.shrink(),
+      ),
       routerConfig: router,
     );
   }

@@ -19,6 +19,7 @@ class AppSettingsState extends Equatable {
     this.languageCode = 'en',
     this.onboardingSeen = false,
     this.notificationsEnabled = true,
+    this.reduceMotion = false,
   });
 
   final ThemeMode themeMode;
@@ -26,6 +27,7 @@ class AppSettingsState extends Equatable {
   final String languageCode;
   final bool onboardingSeen;
   final bool notificationsEnabled;
+  final bool reduceMotion;
 
   AppCurrency get currency => AppCurrency.byCode(currencyCode);
   AppLanguage get language => AppLanguage.byCode(languageCode);
@@ -36,6 +38,7 @@ class AppSettingsState extends Equatable {
     String? languageCode,
     bool? onboardingSeen,
     bool? notificationsEnabled,
+    bool? reduceMotion,
   }) {
     return AppSettingsState(
       themeMode: themeMode ?? this.themeMode,
@@ -44,6 +47,7 @@ class AppSettingsState extends Equatable {
       onboardingSeen: onboardingSeen ?? this.onboardingSeen,
       notificationsEnabled:
           notificationsEnabled ?? this.notificationsEnabled,
+      reduceMotion: reduceMotion ?? this.reduceMotion,
     );
   }
 
@@ -54,6 +58,7 @@ class AppSettingsState extends Equatable {
     languageCode,
     onboardingSeen,
     notificationsEnabled,
+    reduceMotion,
   ];
 }
 
@@ -82,6 +87,7 @@ class SettingsController extends Notifier<AppSettingsState> {
       onboardingSeen: prefs.getBool(AppConfig.onboardingSeenKey) ?? false,
       notificationsEnabled:
           prefs.getBool(AppConfig.notificationsKey) ?? true,
+      reduceMotion: prefs.getBool(AppConfig.reduceMotionKey) ?? false,
     );
   }
 
@@ -95,9 +101,11 @@ class SettingsController extends Notifier<AppSettingsState> {
   Future<void> setThemeMode(ThemeMode mode) async {
     await _prefs.setString(AppConfig.themeKey, _themeToString(mode));
     state = state.copyWith(themeMode: mode);
-    _syncToServer(
-      theme: mode == ThemeMode.dark ? 'dark' : 'light',
-    );
+    // The server API only models light/dark. System mode is resolved on the
+    // device, so it is intentionally not pushed to the server.
+    if (mode != ThemeMode.system) {
+      _syncToServer(theme: mode.name);
+    }
   }
 
   Future<void> setCurrency(String code) async {
@@ -118,6 +126,11 @@ class SettingsController extends Notifier<AppSettingsState> {
     await _prefs.setBool(AppConfig.notificationsKey, enabled);
     state = state.copyWith(notificationsEnabled: enabled);
     _syncToServer(notificationsEnabled: enabled);
+  }
+
+  Future<void> setReduceMotion(bool enabled) async {
+    await _prefs.setBool(AppConfig.reduceMotionKey, enabled);
+    state = state.copyWith(reduceMotion: enabled);
   }
 
   /// Saves changes to the API when signed in. Local state is already saved, so

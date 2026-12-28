@@ -13,6 +13,7 @@ import '../../providers/core_providers.dart';
 import '../../providers/finance_providers.dart';
 import '../../providers/report_providers.dart';
 import '../../providers/settings_providers.dart';
+import '../../providers/workspace_providers.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/primary_button.dart';
@@ -65,6 +66,21 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     _nameController.text = _savedName;
     _phoneController.text = _savedPhone;
     _filled = true;
+  }
+
+  Future<void> _refresh() async {
+    ref.invalidate(profileProvider);
+    try {
+      await Future.wait([
+        ref.read(profileProvider.future),
+        ref.read(accountsControllerProvider.notifier).refresh(),
+        ref.read(transactionsControllerProvider.notifier).refresh(),
+        ref.read(goalsControllerProvider.notifier).refresh(),
+        ref.read(workspaceControllerProvider.notifier).refresh(),
+      ]);
+    } catch (_) {
+      // profileProvider exposes the error and the screen shows a retry action.
+    }
   }
 
   Future<void> _save(int userId) async {
@@ -186,63 +202,56 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
           _fillControllers(user);
 
-          return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _ProfileHeader(user: user),
-                const SizedBox(height: AppSpacing.xxl),
-                const _SectionTitle('Overview'),
-                const SizedBox(height: AppSpacing.sm),
-                const _OverviewGrid(),
-                const SizedBox(height: AppSpacing.xxl),
-                const _SectionTitle('Account details'),
-                const SizedBox(height: AppSpacing.sm),
-                _AccountDetails(user: user),
-                const SizedBox(height: AppSpacing.xxl),
-                const _SectionTitle('Edit profile'),
-                const SizedBox(height: AppSpacing.sm),
-                TextFormField(
-                  controller: _nameController,
-                  decoration: const InputDecoration(labelText: 'Name'),
-                  textInputAction: TextInputAction.next,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                TextFormField(
-                  controller: _phoneController,
-                  decoration: const InputDecoration(labelText: 'Phone'),
-                  keyboardType: TextInputType.phone,
-                  textInputAction: TextInputAction.done,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                PrimaryButton(
-                  label: 'Save profile',
-                  loading: _saving,
-                  onPressed: () => _save(user.userId),
-                ),
-                const SizedBox(height: AppSpacing.xxl),
-                const _SectionTitle('Preferences'),
-                const SizedBox(height: AppSpacing.sm),
-                const _PreferencesCard(),
-                const SizedBox(height: AppSpacing.xxl),
-                const _SectionTitle('Shortcuts'),
-                const SizedBox(height: AppSpacing.sm),
-                const _ShortcutsCard(),
-                const SizedBox(height: AppSpacing.xxl),
-                OutlinedButton.icon(
-                  onPressed: _signOut,
-                  icon: const Icon(Icons.logout_rounded),
-                  label: const Text('Sign out'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: scheme.error,
-                    side: BorderSide(
-                      color: scheme.error.withValues(alpha: 0.4),
-                    ),
-                    minimumSize: const Size.fromHeight(48),
+          return RefreshIndicator(
+            onRefresh: _refresh,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _ProfileHeader(user: user),
+                  const SizedBox(height: AppSpacing.xxl),
+                  const _SectionTitle('Overview'),
+                  const SizedBox(height: AppSpacing.sm),
+                  const _OverviewGrid(),
+                  const SizedBox(height: AppSpacing.xxl),
+                  const _SectionTitle('Account details'),
+                  const SizedBox(height: AppSpacing.sm),
+                  _AccountDetails(user: user),
+                  const SizedBox(height: AppSpacing.xxl),
+                  const _SectionTitle('Edit profile'),
+                  const SizedBox(height: AppSpacing.sm),
+                  _EditProfileCard(
+                    nameController: _nameController,
+                    phoneController: _phoneController,
+                    hasChanges: _hasChanges,
+                    saving: _saving,
+                    onSave: () => _save(user.userId),
                   ),
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.xxl),
+                  const _SectionTitle('Preferences'),
+                  const SizedBox(height: AppSpacing.sm),
+                  const _PreferencesCard(),
+                  const SizedBox(height: AppSpacing.xxl),
+                  const _SectionTitle('Shortcuts'),
+                  const SizedBox(height: AppSpacing.sm),
+                  const _ShortcutsCard(),
+                  const SizedBox(height: AppSpacing.xxl),
+                  OutlinedButton.icon(
+                    onPressed: _signOut,
+                    icon: const Icon(Icons.logout_rounded),
+                    label: const Text('Sign out'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: scheme.error,
+                      side: BorderSide(
+                        color: scheme.error.withValues(alpha: 0.4),
+                      ),
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         },
@@ -596,6 +605,131 @@ class _AccountDetails extends StatelessWidget {
   }
 }
 
+class _EditProfileCard extends StatelessWidget {
+  const _EditProfileCard({
+    required this.nameController,
+    required this.phoneController,
+    required this.hasChanges,
+    required this.saving,
+    required this.onSave,
+  });
+
+  final TextEditingController nameController;
+  final TextEditingController phoneController;
+  final bool hasChanges;
+  final bool saving;
+  final VoidCallback onSave;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
+    final hasName = nameController.text.trim().isNotEmpty;
+    final hasPhone = phoneController.text.trim().isNotEmpty;
+    final completed = (hasName ? 1 : 0) + (hasPhone ? 1 : 0);
+    final completion = completed / 2;
+
+    return AppCard(
+      padding: const EdgeInsets.all(AppSpacing.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (completed < 2) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    l10n.profileCompletion,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Text(
+                  Formatters.percent(completion),
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: scheme.primary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
+              child: LinearProgressIndicator(
+                value: completion,
+                minHeight: 5,
+                backgroundColor: scheme.primarySoft,
+                color: scheme.primary,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Text(
+              l10n.profileCompletionHint,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
+          ],
+          TextFormField(
+            controller: nameController,
+            decoration: InputDecoration(
+              labelText: l10n.name,
+              prefixIcon: const Icon(Icons.person_outline_rounded),
+            ),
+            textInputAction: TextInputAction.next,
+            textCapitalization: TextCapitalization.words,
+            autofillHints: const [AutofillHints.name],
+          ),
+          const SizedBox(height: AppSpacing.md),
+          TextFormField(
+            controller: phoneController,
+            decoration: InputDecoration(
+              labelText: l10n.phone,
+              prefixIcon: const Icon(Icons.phone_outlined),
+            ),
+            keyboardType: TextInputType.phone,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.telephoneNumber],
+            onFieldSubmitted: (_) {
+              if (hasChanges && !saving) onSave();
+            },
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.lock_outline_rounded,
+                size: 15,
+                color: scheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: AppSpacing.xs),
+              Expanded(
+                child: Text(
+                  l10n.emailLocked,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          PrimaryButton(
+            label: l10n.saveProfile,
+            loading: saving,
+            onPressed: hasChanges ? onSave : null,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _DetailRow extends StatelessWidget {
   const _DetailRow({
     required this.icon,
@@ -676,7 +810,7 @@ class _PreferencesCard extends ConsumerWidget {
             icon: Icons.payments_outlined,
             title: l10n.currency,
             subtitle: '${currency.code} · ${currency.name}',
-            onTap: () => context.push('/settings/theme'),
+            onTap: () => context.push('/settings/currency'),
           ),
           const Divider(height: 1),
           _LinkTile(
@@ -824,3 +958,4 @@ String _capitalize(String value) {
   if (text.isEmpty) return value;
   return '${text[0].toUpperCase()}${text.substring(1)}';
 }
+
