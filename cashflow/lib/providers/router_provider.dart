@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/accounts/account_details_route.dart';
 import '../features/accounts/accounts_screen.dart';
 import '../features/auth/forgot_password_screen.dart';
 import '../features/auth/login_screen.dart';
@@ -19,6 +20,7 @@ import '../features/settings/currency_screen.dart';
 import '../features/settings/delete_account_screen.dart';
 import '../features/settings/language_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/settings/notifications_screen.dart';
 import '../features/settings/theme_currency_screen.dart';
 import '../features/shell/main_shell.dart';
 import '../features/splash/splash_screen.dart';
@@ -182,9 +184,47 @@ final routerProvider = Provider<GoRouter>((ref) {
             _buildTransitionPage(context, state, const SettingsScreen()),
       ),
       GoRoute(
+        path: '/notifications',
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(context, state, const NotificationsScreen()),
+      ),
+      GoRoute(
         path: '/accounts',
         pageBuilder: (context, state) =>
             _buildTransitionPage(context, state, const AccountsScreen()),
+      ),
+      GoRoute(
+        path: '/accounts/:id',
+        pageBuilder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '');
+          if (id == null) {
+            return _buildTransitionPage(
+              context,
+              state,
+              Scaffold(
+                appBar: AppBar(title: const Text('Account details')),
+                body: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text('Invalid account id'),
+                      const SizedBox(height: 12),
+                      TextButton(
+                        onPressed: () => context.go('/accounts'),
+                        child: const Text('Back to accounts'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }
+          return _buildTransitionPage(
+            context,
+            state,
+            AccountDetailsRoute(accountId: id),
+          );
+        },
       ),
       GoRoute(
         path: '/categories',
