@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/l10n/app_localizations.dart';
+import '../../core/language/app_localizations.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -13,7 +13,6 @@ import '../../providers/core_providers.dart';
 import '../../providers/finance_providers.dart';
 import '../../providers/report_providers.dart';
 import '../../providers/settings_providers.dart';
-import '../../providers/workspace_providers.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/primary_button.dart';
@@ -66,21 +65,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     _nameController.text = _savedName;
     _phoneController.text = _savedPhone;
     _filled = true;
-  }
-
-  Future<void> _refresh() async {
-    ref.invalidate(profileProvider);
-    try {
-      await Future.wait([
-        ref.read(profileProvider.future),
-        ref.read(accountsControllerProvider.notifier).refresh(),
-        ref.read(transactionsControllerProvider.notifier).refresh(),
-        ref.read(goalsControllerProvider.notifier).refresh(),
-        ref.read(workspaceControllerProvider.notifier).refresh(),
-      ]);
-    } catch (_) {
-      // profileProvider exposes the error and the screen shows a retry action.
-    }
   }
 
   Future<void> _save(int userId) async {
@@ -159,11 +143,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           IconButton(
             tooltip: l10n.settings,
             icon: const Icon(Icons.settings_outlined),
-<<<<<<< HEAD
             onPressed: () => context.push('/settings'),
-=======
-            onPressed: () => context.pushReplacement('/settings'),
->>>>>>> a270cc7d8ae13510fe6c7c0f06aabdc3d110842f
           ),
         ],
       ),
@@ -279,7 +259,7 @@ class _ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
+    final scheme = theme.colorScheme;
     final initials = Formatters.initials(
       user.displayName,
       fallback: user.email,
@@ -610,131 +590,6 @@ class _AccountDetails extends StatelessWidget {
               value: Formatters.date(user.lastLogin!),
             ),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-class _EditProfileCard extends StatelessWidget {
-  const _EditProfileCard({
-    required this.nameController,
-    required this.phoneController,
-    required this.hasChanges,
-    required this.saving,
-    required this.onSave,
-  });
-
-  final TextEditingController nameController;
-  final TextEditingController phoneController;
-  final bool hasChanges;
-  final bool saving;
-  final VoidCallback onSave;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    final l10n = AppLocalizations.of(context);
-    final hasName = nameController.text.trim().isNotEmpty;
-    final hasPhone = phoneController.text.trim().isNotEmpty;
-    final completed = (hasName ? 1 : 0) + (hasPhone ? 1 : 0);
-    final completion = completed / 2;
-
-    return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (completed < 2) ...[
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.profileCompletion,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                Text(
-                  Formatters.percent(completion),
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: scheme.primary,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.sm),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppSpacing.radiusPill),
-              child: LinearProgressIndicator(
-                value: completion,
-                minHeight: 5,
-                backgroundColor: scheme.primarySoft,
-                color: scheme.primary,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              l10n.profileCompletionHint,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: scheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-          ],
-          TextFormField(
-            controller: nameController,
-            decoration: InputDecoration(
-              labelText: l10n.name,
-              prefixIcon: const Icon(Icons.person_outline_rounded),
-            ),
-            textInputAction: TextInputAction.next,
-            textCapitalization: TextCapitalization.words,
-            autofillHints: const [AutofillHints.name],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          TextFormField(
-            controller: phoneController,
-            decoration: InputDecoration(
-              labelText: l10n.phone,
-              prefixIcon: const Icon(Icons.phone_outlined),
-            ),
-            keyboardType: TextInputType.phone,
-            textInputAction: TextInputAction.done,
-            autofillHints: const [AutofillHints.telephoneNumber],
-            onFieldSubmitted: (_) {
-              if (hasChanges && !saving) onSave();
-            },
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                Icons.lock_outline_rounded,
-                size: 15,
-                color: scheme.onSurfaceVariant,
-              ),
-              const SizedBox(width: AppSpacing.xs),
-              Expanded(
-                child: Text(
-                  l10n.emailLocked,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          PrimaryButton(
-            label: l10n.saveProfile,
-            loading: saving,
-            onPressed: hasChanges ? onSave : null,
-          ),
         ],
       ),
     );

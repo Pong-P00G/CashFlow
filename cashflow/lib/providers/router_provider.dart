@@ -23,7 +23,6 @@ import '../features/splash/splash_screen.dart';
 import '../features/transactions/transaction_details_route.dart';
 import '../features/transactions/transaction_form_screen.dart';
 import '../features/transactions/transactions_screen.dart';
-import '../models/enums.dart';
 import '../providers/auth_providers.dart';
 import '../providers/settings_providers.dart';
 import '../core/motion/app_motion.dart';
@@ -63,9 +62,10 @@ class _RouterRefreshNotifier extends ChangeNotifier {
 
 /// App router configuration.
 final routerProvider = Provider<GoRouter>((ref) {
-  return GoRouter(
+  final refreshNotifier = _RouterRefreshNotifier();
+  final router = GoRouter(
     initialLocation: '/splash',
-    refreshListenable: refresh,
+    refreshListenable: refreshNotifier,
     redirect: (context, state) {
       final location = state.matchedLocation;
       final authState = ref.read(authStateChangesProvider);
@@ -298,6 +298,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ),
   );
-  ref.onDispose(router.dispose);
+  ref.listen(authStateChangesProvider, (_, _) => refreshNotifier.notify());
+  ref.listen(onboardingSeenProvider, (_, _) => refreshNotifier.notify());
+  ref.onDispose(() {
+    refreshNotifier.dispose();
+    router.dispose();
+  });
   return router;
 });

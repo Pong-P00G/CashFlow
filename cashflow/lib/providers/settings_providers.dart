@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/config/app_config.dart';
-import '../core/l10n/app_localizations.dart';
+import '../core/language/app_localizations.dart';
 import '../models/currency.dart';
 import 'auth_providers.dart';
 import 'core_providers.dart';
