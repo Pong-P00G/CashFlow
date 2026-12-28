@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../models/transaction.dart';
 import '../../providers/finance_providers.dart';
 import '../../widgets/empty_state.dart';
+import '../../core/icons/app_icons.dart';
 import 'widgets/transaction_form.dart';
 
 /// Add transaction screen (`transactionId == null`) or edit screen.
@@ -74,7 +75,10 @@ class _EditTransactionLoader extends ConsumerWidget {
       return Scaffold(
         appBar: AppBar(title: const Text('Edit transaction')),
         body: EmptyState(
-          icon: Icons.receipt_long_outlined,
+          icon: AppIcons.transactions(
+            size: 34,
+            color: Theme.of(context).colorScheme.primary,
+          ),
           title: 'Transaction not found',
           message: 'It may have been deleted.',
           actionLabel: 'Back to transactions',

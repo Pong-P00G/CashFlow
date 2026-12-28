@@ -130,9 +130,7 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: _date.isAfter(DateTime(now.year + 5, 12, 31))
-          ? now
-          : _date,
+      initialDate: _date.isAfter(DateTime(now.year + 5, 12, 31)) ? now : _date,
       firstDate: DateTime(2000),
       lastDate: DateTime(now.year + 5, 12, 31),
     );
@@ -150,7 +148,10 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
 
   Future<void> _addAccount() async {
     final currency = ref.read(settingsControllerProvider).currencyCode;
-    final created = await showAccountFormDialog(context, currencyCode: currency);
+    final created = await showAccountFormDialog(
+      context,
+      currencyCode: currency,
+    );
     if (created != null && mounted) {
       setState(() => _accountId = created.accountId);
     }
@@ -273,11 +274,8 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
         )
         ? _destinationId
         : null;
-    final effectiveCategoryId = categories.any(
-      (c) => c.categoryId == _categoryId,
-    )
-        ? _categoryId
-        : null;
+    final effectiveCategoryId =
+        categories.any((c) => c.categoryId == _categoryId) ? _categoryId : null;
 
     final isTransfer = _type == TransactionType.transfer;
 
@@ -286,27 +284,10 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SegmentedButton<TransactionType>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(
-                value: TransactionType.expense,
-                label: Text('Expense'),
-                icon: Icon(Icons.north_east_rounded),
-              ),
-              ButtonSegment(
-                value: TransactionType.income,
-                label: Text('Income'),
-                icon: Icon(Icons.south_west_rounded),
-              ),
-              ButtonSegment(
-                value: TransactionType.transfer,
-                label: Text('Transfer'),
-                icon: Icon(Icons.swap_horiz_rounded),
-              ),
-            ],
-            selected: {_type},
-            onSelectionChanged: (selection) => _onTypeChanged(selection.first),
+          _TypeSelector(
+            selected: _type,
+            enabled: !_saving,
+            onChanged: _onTypeChanged,
           ),
           const SizedBox(height: AppSpacing.lg),
           AppTextField(
@@ -367,7 +348,9 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
           const SizedBox(height: AppSpacing.xs),
           _label(context, isTransfer ? 'Transfer category' : 'Category'),
           DropdownButtonFormField<int>(
-            key: ValueKey('category-$effectiveCategoryId-${categories.length}-${_type.value}'),
+            key: ValueKey(
+              'category-$effectiveCategoryId-${categories.length}-${_type.value}',
+            ),
             initialValue: effectiveCategoryId,
             isExpanded: true,
             decoration: InputDecoration(
@@ -486,7 +469,9 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
             const SizedBox(height: AppSpacing.md),
             AppCard(
               color: scheme.error.withValues(alpha: 0.08),
-              borderSide: BorderSide(color: scheme.error.withValues(alpha: 0.3)),
+              borderSide: BorderSide(
+                color: scheme.error.withValues(alpha: 0.3),
+              ),
               padding: const EdgeInsets.all(12),
               child: Row(
                 children: [
@@ -531,6 +516,100 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
         style: theme.textTheme.labelMedium?.copyWith(
           color: theme.colorScheme.onSurfaceVariant,
         ),
+      ),
+    );
+  }
+}
+
+/// Compact three-way selector that keeps each label on one line on narrow
+/// phones, unlike the default [SegmentedButton] which wraps words mid-letter.
+class _TypeSelector extends StatelessWidget {
+  const _TypeSelector({
+    required this.selected,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final TransactionType selected;
+  final bool enabled;
+  final ValueChanged<TransactionType> onChanged;
+
+  static const _options = <(TransactionType, IconData, String)>[
+    (TransactionType.expense, Icons.north_east_rounded, 'Expense'),
+    (TransactionType.income, Icons.south_west_rounded, 'Income'),
+    (TransactionType.transfer, Icons.swap_horiz_rounded, 'Transfer'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Container(
+      height: 48,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Row(
+        children: [
+          for (final (type, icon, label) in _options)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: selected == type,
+                label: label,
+                child: Material(
+                  color: Colors.transparent,
+                  borderRadius: BorderRadius.circular(12),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: enabled ? () => onChanged(type) : null,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOut,
+                      decoration: BoxDecoration(
+                        color: selected == type
+                            ? scheme.primary
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            icon,
+                            size: 16,
+                            color: selected == type
+                                ? scheme.onPrimary
+                                : scheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                label,
+                                maxLines: 1,
+                                style: theme.textTheme.labelMedium?.copyWith(
+                                  color: selected == type
+                                      ? scheme.onPrimary
+                                      : scheme.onSurfaceVariant,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

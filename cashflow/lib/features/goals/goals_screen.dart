@@ -9,6 +9,7 @@ import '../../widgets/app_snackbar.dart';
 import '../../widgets/async_value_view.dart';
 import '../../widgets/confirm_dialog.dart';
 import '../../widgets/empty_state.dart';
+import '../../core/icons/app_icons.dart';
 
 /// Lists savings goals with progress and contribution actions.
 class GoalsScreen extends ConsumerWidget {
@@ -27,7 +28,10 @@ class GoalsScreen extends ConsumerWidget {
         builder: (goals) {
           if (goals.isEmpty) {
             return EmptyState(
-              icon: Icons.savings_rounded,
+              icon: AppIcons.savings(
+                size: 34,
+                color: Theme.of(context).colorScheme.primary,
+              ),
               title: 'No goals yet',
               message:
                   'Set a savings target and contribute money to reach it.',

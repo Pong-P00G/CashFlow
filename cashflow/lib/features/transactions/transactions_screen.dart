@@ -6,8 +6,10 @@ import '../../core/utils/formatters.dart';
 import '../../models/enums.dart';
 import '../../models/transaction.dart';
 import '../../providers/finance_providers.dart';
+import '../../widgets/app_bar_action.dart';
 import '../../widgets/async_value_view.dart';
 import '../../widgets/empty_state.dart';
+import '../../core/icons/app_icons.dart';
 import '../../widgets/transaction_tile.dart';
 
 class TransactionsScreen extends ConsumerStatefulWidget {
@@ -38,9 +40,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       appBar: AppBar(
         title: const Text('Transactions'),
         actions: [
-          IconButton(
+          AppBarAction(
+            icon: Icons.add_rounded,
             tooltip: 'Add transaction',
-            icon: const Icon(Icons.add_rounded),
             onPressed: () => context.push('/transactions/add'),
           ),
         ],
@@ -140,10 +142,20 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                 child: filtered.isEmpty
                     ? ListView(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(16, 40, 16, 100),
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        padding: EdgeInsets.fromLTRB(
+                          16,
+                          40,
+                          16,
+                          100 + MediaQuery.paddingOf(context).bottom,
+                        ),
                         children: [
                           EmptyState(
-                            icon: Icons.receipt_long_outlined,
+                            icon: AppIcons.transactions(
+                              size: 34,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
                             title: transactions.isEmpty
                                 ? 'No transactions yet'
                                 : 'No matching transactions',
@@ -162,7 +174,14 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       )
                     : ListView.builder(
                         physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 110),
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        padding: EdgeInsets.fromLTRB(
+                          16,
+                          4,
+                          16,
+                          110 + MediaQuery.paddingOf(context).bottom,
+                        ),
                         itemCount: rows.length,
                         itemBuilder: (context, index) {
                           final row = rows[index];

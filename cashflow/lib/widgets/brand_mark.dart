@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../core/config/app_config.dart';
+import '../core/icons/app_icons.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_typography.dart';
 
@@ -26,10 +27,9 @@ class BrandMark extends StatelessWidget {
             width: 1.2,
           ),
         ),
-        child: Icon(
-          Icons.account_balance_wallet_rounded,
-          color: Colors.white,
+        child: AppIcons.wallet(
           size: size * 0.54,
+          color: Colors.white,
         ),
       );
     }
@@ -49,10 +49,9 @@ class BrandMark extends StatelessWidget {
           ),
         ],
       ),
-      child: Icon(
-        Icons.account_balance_wallet_rounded,
-        color: Colors.white,
+      child: AppIcons.wallet(
         size: size * 0.54,
+        color: Colors.white,
       ),
     );
   }

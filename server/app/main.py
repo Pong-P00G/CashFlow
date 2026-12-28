@@ -8,10 +8,13 @@ from app.api.v1 import api_router
 from app.core.base import Base
 from app.core.config import settings
 from app.core.database import engine
+from app.core.firebase import init_firebase
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Firebase Admin must be ready before the first token check.
+    init_firebase()
     # Schema comes from Alembic migrations. create_all is opt-in for local dev.
     if settings.auto_create_schema:
         async with engine.begin() as conn:

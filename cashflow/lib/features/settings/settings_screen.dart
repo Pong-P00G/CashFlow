@@ -52,7 +52,12 @@ class SettingsScreen extends ConsumerWidget {
         title: const Text('Settings'),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 36),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          4,
+          16,
+          28 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           AppCard(
             gradient: AppColors.heroGradient,

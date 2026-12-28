@@ -14,7 +14,7 @@ class EmptyState extends StatelessWidget {
     this.onAction,
   });
 
-  final IconData icon;
+  final Widget icon;
   final String title;
   final String message;
   final String? actionLabel;
@@ -46,7 +46,7 @@ class EmptyState extends StatelessWidget {
                   ),
                   borderRadius: BorderRadius.circular(26),
                 ),
-                child: Icon(icon, color: scheme.primary, size: 34),
+                child: icon,
               ),
               const SizedBox(height: AppSpacing.xl),
               Text(

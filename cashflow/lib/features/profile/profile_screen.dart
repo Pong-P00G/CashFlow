@@ -39,7 +39,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Future<void> _save(int userId) async {
     setState(() => _saving = true);
     try {
-      await ref.read(userServiceProvider).updateProfile(
+      await ref
+          .read(userServiceProvider)
+          .updateProfile(
             userId,
             username: _nameController.text,
             phoneNumber: _phoneController.text,
@@ -52,8 +54,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       showAppSnackBar(context, error.message, isError: true);
     } catch (_) {
       if (!mounted) return;
-      showAppSnackBar(context, 'Could not save the profile. Try again.',
-          isError: true);
+      showAppSnackBar(
+        context,
+        'Could not save the profile. Try again.',
+        isError: true,
+      );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -111,63 +116,67 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             _filled = true;
           }
 
-          return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _ProfileHeader(user: user),
-                const SizedBox(height: AppSpacing.xxl),
-                const _SectionTitle('Overview'),
-                const SizedBox(height: AppSpacing.sm),
-                const _OverviewGrid(),
-                const SizedBox(height: AppSpacing.xxl),
-                const _SectionTitle('Account details'),
-                const SizedBox(height: AppSpacing.sm),
-                _AccountDetails(user: user),
-                const SizedBox(height: AppSpacing.xxl),
-                const _SectionTitle('Edit profile'),
-                const SizedBox(height: AppSpacing.sm),
-                TextFormField(
-                  controller: _nameController,
-                  decoration: const InputDecoration(labelText: 'Name'),
-                  textInputAction: TextInputAction.next,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                TextFormField(
-                  controller: _phoneController,
-                  decoration: const InputDecoration(labelText: 'Phone'),
-                  keyboardType: TextInputType.phone,
-                  textInputAction: TextInputAction.done,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                PrimaryButton(
-                  label: 'Save profile',
-                  loading: _saving,
-                  onPressed: () => _save(user.userId),
-                ),
-                const SizedBox(height: AppSpacing.xxl),
-                const _SectionTitle('Preferences'),
-                const SizedBox(height: AppSpacing.sm),
-                const _PreferencesCard(),
-                const SizedBox(height: AppSpacing.xxl),
-                const _SectionTitle('Shortcuts'),
-                const SizedBox(height: AppSpacing.sm),
-                const _ShortcutsCard(),
-                const SizedBox(height: AppSpacing.xxl),
-                OutlinedButton.icon(
-                  onPressed: _signOut,
-                  icon: const Icon(Icons.logout_rounded),
-                  label: const Text('Sign out'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: scheme.error,
-                    side: BorderSide(
-                      color: scheme.error.withValues(alpha: 0.4),
-                    ),
-                    minimumSize: const Size.fromHeight(48),
+          return SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _ProfileHeader(user: user),
+                  const SizedBox(height: AppSpacing.xxl),
+                  const _SectionTitle('Overview'),
+                  const SizedBox(height: AppSpacing.sm),
+                  const _OverviewGrid(),
+                  const SizedBox(height: AppSpacing.xxl),
+                  const _SectionTitle('Account details'),
+                  const SizedBox(height: AppSpacing.sm),
+                  _AccountDetails(user: user),
+                  const SizedBox(height: AppSpacing.xxl),
+                  const _SectionTitle('Edit profile'),
+                  const SizedBox(height: AppSpacing.sm),
+                  TextFormField(
+                    controller: _nameController,
+                    decoration: const InputDecoration(labelText: 'Name'),
+                    textInputAction: TextInputAction.next,
                   ),
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.md),
+                  TextFormField(
+                    controller: _phoneController,
+                    decoration: const InputDecoration(labelText: 'Phone'),
+                    keyboardType: TextInputType.phone,
+                    textInputAction: TextInputAction.done,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  PrimaryButton(
+                    label: 'Save profile',
+                    loading: _saving,
+                    onPressed: () => _save(user.userId),
+                  ),
+                  const SizedBox(height: AppSpacing.xxl),
+                  const _SectionTitle('Preferences'),
+                  const SizedBox(height: AppSpacing.sm),
+                  const _PreferencesCard(),
+                  const SizedBox(height: AppSpacing.xxl),
+                  const _SectionTitle('Shortcuts'),
+                  const SizedBox(height: AppSpacing.sm),
+                  const _ShortcutsCard(),
+                  const SizedBox(height: AppSpacing.xxl),
+                  OutlinedButton.icon(
+                    onPressed: _signOut,
+                    icon: const Icon(Icons.logout_rounded),
+                    label: const Text('Sign out'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: scheme.error,
+                      side: BorderSide(
+                        color: scheme.error.withValues(alpha: 0.4),
+                      ),
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         },
@@ -191,70 +200,122 @@ class _ProfileHeader extends StatelessWidget {
     );
 
     return AppCard(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Column(
+      gradient: AppColors.heroGradient,
+      borderRadius: BorderRadius.circular(28),
+      padding: EdgeInsets.zero,
+      shadow: [
+        BoxShadow(
+          color: AppColors.iris.withValues(alpha: 0.28),
+          blurRadius: 26,
+          offset: const Offset(0, 14),
+          spreadRadius: -8,
+        ),
+      ],
+      child: Stack(
         children: [
-          CircleAvatar(
-            radius: 44,
-            backgroundColor: scheme.primary,
-            foregroundColor: scheme.onPrimary,
-            child: Text(
-              initials,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                color: scheme.onPrimary,
-                fontWeight: FontWeight.w700,
+          Positioned(
+            top: -46,
+            right: -30,
+            child: Container(
+              width: 150,
+              height: 150,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            user.displayName,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            user.email ?? 'No email',
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: scheme.onSurfaceVariant,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.xs,
-            children: [
-              _StatusChip(
-                label: user.isVerified ? 'Verified' : 'Not verified',
-                icon: user.isVerified
-                    ? Icons.verified_rounded
-                    : Icons.info_outline_rounded,
-                color: user.isVerified
-                    ? scheme.positive
-                    : scheme.onSurfaceVariant,
+          Positioned(
+            bottom: -62,
+            left: -34,
+            child: Container(
+              width: 160,
+              height: 160,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.06),
               ),
-              if (user.isAdmin)
-                _StatusChip(
-                  label: 'Admin',
-                  icon: Icons.shield_outlined,
-                  color: scheme.accent,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+            child: Column(
+              children: [
+                Container(
+                  width: 86,
+                  height: 86,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: 0.18),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.38),
+                      width: 2,
+                    ),
+                  ),
+                  child: Center(
+                    child: Text(
+                      initials,
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
                 ),
-              _StatusChip(
-                label: user.isActive
-                    ? 'Active'
-                    : '${_capitalize(user.status)} (inactive)',
-                icon: user.isActive
-                    ? Icons.check_circle_outline_rounded
-                    : Icons.pause_circle_outline_rounded,
-                color: user.isActive
-                    ? scheme.primary
-                    : scheme.onSurfaceVariant,
-              ),
-            ],
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  user.displayName,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  user.email ?? 'No email',
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.8),
+                  ),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: AppSpacing.sm,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    _StatusChip(
+                      label: user.isVerified ? 'Verified' : 'Not verified',
+                      icon: user.isVerified
+                          ? Icons.verified_rounded
+                          : Icons.info_outline_rounded,
+                      color: scheme.positive,
+                      onGradient: true,
+                    ),
+                    if (user.isAdmin)
+                      _StatusChip(
+                        label: 'Admin',
+                        icon: Icons.shield_outlined,
+                        color: scheme.accent,
+                        onGradient: true,
+                      ),
+                    _StatusChip(
+                      label: user.isActive
+                          ? 'Active'
+                          : '${_capitalize(user.status)} (inactive)',
+                      icon: user.isActive
+                          ? Icons.check_circle_outline_rounded
+                          : Icons.pause_circle_outline_rounded,
+                      color: scheme.primary,
+                      onGradient: true,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -267,30 +328,38 @@ class _StatusChip extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.color,
+    this.onGradient = false,
   });
 
   final String label;
   final IconData icon;
   final Color color;
+  final bool onGradient;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final foreground = onGradient ? Colors.white : color;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: onGradient
+            ? Colors.white.withValues(alpha: 0.16)
+            : color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(999),
+        border: onGradient
+            ? Border.all(color: Colors.white.withValues(alpha: 0.24))
+            : null,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: color),
+          Icon(icon, size: 14, color: foreground),
           const SizedBox(width: 4),
           Text(
             label,
             style: theme.textTheme.labelSmall?.copyWith(
-              color: color,
+              color: foreground,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -310,9 +379,7 @@ class _SectionTitle extends StatelessWidget {
     final theme = Theme.of(context);
     return Text(
       text,
-      style: theme.textTheme.titleMedium?.copyWith(
-        fontWeight: FontWeight.w700,
-      ),
+      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
     );
   }
 }
@@ -648,7 +715,8 @@ class _LinkTile extends StatelessWidget {
       leading: Icon(icon, color: scheme.primary),
       title: Text(title),
       subtitle: Text(subtitle),
-      trailing: trailing ??
+      trailing:
+          trailing ??
           Icon(Icons.chevron_right_rounded, color: scheme.onSurfaceVariant),
       onTap: onTap,
     );

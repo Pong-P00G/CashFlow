@@ -43,7 +43,12 @@ class BudgetsScreen extends ConsumerWidget {
             },
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 36),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                4,
+                16,
+                28 + MediaQuery.paddingOf(context).bottom,
+              ),
               children: [
                 _PlanHero(
                   goals: goals,
@@ -251,10 +256,16 @@ class _PlanHero extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        'of ${Formatters.money(featured.targetAmount, currency: featured.currencyCode)}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: Colors.white.withValues(alpha: 0.74),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerRight,
+                          child: Text(
+                            'of ${Formatters.money(featured.targetAmount, currency: featured.currencyCode)}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.74),
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -406,7 +417,6 @@ class _GoalCard extends ConsumerWidget {
               const SizedBox(width: 4),
               IconButton(
                 tooltip: 'Delete goal',
-                visualDensity: VisualDensity.compact,
                 iconSize: 20,
                 color: scheme.onSurfaceVariant.withValues(alpha: 0.8),
                 icon: const Icon(Icons.delete_outline_rounded),
@@ -686,7 +696,6 @@ class _BudgetCard extends ConsumerWidget {
               const SizedBox(width: 4),
               IconButton(
                 tooltip: 'Delete budget',
-                visualDensity: VisualDensity.compact,
                 iconSize: 20,
                 color: scheme.onSurfaceVariant.withValues(alpha: 0.8),
                 icon: const Icon(Icons.delete_outline_rounded),
@@ -710,10 +719,16 @@ class _BudgetCard extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                '${Formatters.percent(ratio)} of ${Formatters.money(budget.amount, currency: budget.currencyCode)}',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: scheme.onSurfaceVariant,
+              Flexible(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerRight,
+                  child: Text(
+                    '${Formatters.percent(ratio)} of ${Formatters.money(budget.amount, currency: budget.currencyCode)}',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -786,7 +801,7 @@ class _PillActionButton extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [

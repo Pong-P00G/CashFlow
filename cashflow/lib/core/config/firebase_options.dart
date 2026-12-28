@@ -9,29 +9,40 @@ import 'package:flutter/foundation.dart';
 class DefaultFirebaseOptions {
   DefaultFirebaseOptions._();
 
+  // These are public Firebase client settings (the same values live in
+  // google-services.json). They are not secrets. Every value still can be
+  // overridden with a --dart-define value.
   static const _apiKey = String.fromEnvironment(
     'FIREBASE_API_KEY',
+    defaultValue: 'AIzaSyC4F2h2tRjDi_ZDuRUVk38n8EzFSR63IV0',
   );
   static const _appId = String.fromEnvironment(
     'FIREBASE_APP_ID',
+    defaultValue: '1:31608626255:android:cb25eff5d0d78ca1cf9e3a',
   );
   static const _messagingSenderId = String.fromEnvironment(
     'FIREBASE_MESSAGING_SENDER_ID',
+    defaultValue: '31608626255',
   );
   static const _projectId = String.fromEnvironment(
     'FIREBASE_PROJECT_ID',
+    defaultValue: 'cashflow-cf-46be3',
   );
   static const _authDomain = String.fromEnvironment(
     'FIREBASE_AUTH_DOMAIN',
+    defaultValue: 'cashflow-cf-46be3.firebaseapp.com',
   );
   static const _storageBucket = String.fromEnvironment(
     'FIREBASE_STORAGE_BUCKET',
+    defaultValue: 'cashflow-cf-46be3.firebasestorage.app',
   );
   static const _measurementId =
       String.fromEnvironment('FIREBASE_MEASUREMENT_ID');
   static const _iosClientId = String.fromEnvironment('FIREBASE_IOS_CLIENT_ID');
   static const _androidClientId = String.fromEnvironment(
     'FIREBASE_ANDROID_CLIENT_ID',
+    defaultValue:
+        '31608626255-1ch2iajme2jo6rnhbcikefosr1t8psd2.apps.googleusercontent.com',
   );
 
   static bool get isConfigured =>

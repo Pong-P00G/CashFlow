@@ -24,16 +24,56 @@ import '../features/transactions/transaction_form_screen.dart';
 import '../features/transactions/transactions_screen.dart';
 import '../providers/auth_providers.dart';
 import '../providers/settings_providers.dart';
+import '../core/motion/app_motion.dart';
+
+/// Shared slide-up + fade page transition for routes pushed above the shell.
+Page<dynamic> _buildTransitionPage(
+  BuildContext context,
+  GoRouterState state,
+  Widget child,
+) {
+  return CustomTransitionPage(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: AppMotion.of(context, AppMotion.slow),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      return SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.12),
+          end: Offset.zero,
+        ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut)),
+        child: FadeTransition(
+          opacity: CurvedAnimation(
+            parent: animation,
+            curve: Curves.easeOut,
+          ),
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
+/// Tells GoRouter to rerun [GoRouter.redirect] when auth or settings change.
+class _RouterRefreshNotifier extends ChangeNotifier {
+  void notify() => notifyListeners();
+}
 
 /// App router configuration.
 final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = _RouterRefreshNotifier();
+  ref.listen(authStateChangesProvider, (_, _) => refresh.notify());
+  ref.listen(onboardingSeenProvider, (_, _) => refresh.notify());
+  ref.onDispose(refresh.dispose);
+
   return GoRouter(
     initialLocation: '/splash',
+    refreshListenable: refresh,
     redirect: (context, state) {
       final location = state.matchedLocation;
-      final authState = ref.watch(authStateChangesProvider);
+      final authState = ref.read(authStateChangesProvider);
       final isLoggedIn = authState.value != null;
-      final onboardingSeen = ref.watch(onboardingSeenProvider);
+      final onboardingSeen = ref.read(onboardingSeenProvider);
 
       // Splash: wait for the auth stream before choosing a destination.
       if (location == '/splash') {
@@ -129,53 +169,72 @@ final routerProvider = Provider<GoRouter>((ref) {
       // Detail and form routes (pushed above the shell)
       GoRoute(
         path: '/settings',
-        builder: (context, state) => const SettingsScreen(),
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(context, state, const SettingsScreen()),
       ),
       GoRoute(
         path: '/accounts',
-        builder: (context, state) => const AccountsScreen(),
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(context, state, const AccountsScreen()),
       ),
       GoRoute(
         path: '/categories',
-        builder: (context, state) => const CategoriesScreen(),
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(context, state, const CategoriesScreen()),
       ),
       GoRoute(
         path: '/profile',
-        builder: (context, state) => const ProfileScreen(),
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(context, state, const ProfileScreen()),
       ),
       GoRoute(
         path: '/settings/theme',
-        builder: (context, state) => const ThemeCurrencyScreen(),
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(context, state, const ThemeCurrencyScreen()),
       ),
       GoRoute(
         path: '/settings/delete',
-        builder: (context, state) => const DeleteAccountScreen(),
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(context, state, const DeleteAccountScreen()),
       ),
       GoRoute(
         path: '/transactions/add',
-        builder: (context, state) =>
-            const TransactionFormScreen(transactionId: null),
+        pageBuilder: (context, state) => _buildTransitionPage(
+          context,
+          state,
+          const TransactionFormScreen(transactionId: null),
+        ),
       ),
       GoRoute(
         path: '/transactions/:id',
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final id = int.tryParse(state.pathParameters['id'] ?? '');
           if (id == null) {
-            return Scaffold(
-              appBar: AppBar(title: const Text('Transaction details')),
-              body: const Center(child: Text('Invalid transaction id')),
+            return _buildTransitionPage(
+              context,
+              state,
+              Scaffold(
+                appBar: AppBar(title: const Text('Transaction details')),
+                body: const Center(child: Text('Invalid transaction id')),
+              ),
             );
           }
-          return TransactionDetailsRoute(id: id);
+          return _buildTransitionPage(
+            context,
+            state,
+            TransactionDetailsRoute(id: id),
+          );
         },
       ),
       GoRoute(
         path: '/budgets/create',
-        builder: (context, state) => const CreateBudgetScreen(),
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(context, state, const CreateBudgetScreen()),
       ),
       GoRoute(
         path: '/goals/create',
-        builder: (context, state) => const CreateGoalScreen(),
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(context, state, const CreateGoalScreen()),
       ),
     ],
     errorBuilder: (context, state) =>
