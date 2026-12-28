@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Typography tokens. Inter is bundled with the app.
 ///
-/// Headings and balances use SemiBold/Bold (600-700) with slightly tighter
-/// tracking. Body text and labels use Regular/Medium (400-500). Currency
-/// figures use tabular figures so digits line up in lists.
+/// The renovation tightens the display and heading styles for an editorial
+/// feel: large, tightly tracked balances, compact titles and small uppercase
+/// eyebrows. Currency figures use tabular figures so digits line up in lists.
 class AppTypography {
   AppTypography._();
 
@@ -37,55 +37,55 @@ class AppTypography {
 
     return TextTheme(
       displayLarge: base(
-        size: 40,
+        size: 42,
         weight: FontWeight.w700,
-        height: 1.1,
-        letterSpacing: -1.1,
+        height: 1.04,
+        letterSpacing: -1.6,
         features: tabularFigures,
       ),
       displayMedium: base(
-        size: 34,
+        size: 36,
         weight: FontWeight.w700,
-        height: 1.12,
-        letterSpacing: -0.9,
+        height: 1.06,
+        letterSpacing: -1.2,
         features: tabularFigures,
       ),
       displaySmall: base(
         size: 30,
         weight: FontWeight.w700,
-        height: 1.16,
-        letterSpacing: -0.7,
+        height: 1.12,
+        letterSpacing: -0.9,
         features: tabularFigures,
       ),
       headlineLarge: base(
-        size: 28,
+        size: 26,
         weight: FontWeight.w700,
-        height: 1.18,
+        height: 1.16,
         letterSpacing: -0.6,
       ),
       headlineMedium: base(
-        size: 24,
+        size: 23,
         weight: FontWeight.w700,
-        height: 1.22,
-        letterSpacing: -0.4,
+        height: 1.2,
+        letterSpacing: -0.45,
       ),
       headlineSmall: base(
-        size: 21,
+        size: 20,
         weight: FontWeight.w700,
-        height: 1.25,
-        letterSpacing: -0.3,
+        height: 1.24,
+        letterSpacing: -0.35,
       ),
       titleLarge: base(
         size: 18,
         weight: FontWeight.w700,
-        height: 1.3,
-        letterSpacing: -0.2,
+        height: 1.28,
+        letterSpacing: -0.25,
       ),
       titleMedium: base(
         size: 16,
         weight: FontWeight.w600,
-        height: 1.35,
-        letterSpacing: -0.1,
+        height: 1.32,
+        letterSpacing: -0.15,
       ),
       titleSmall: base(size: 14, weight: FontWeight.w600, height: 1.35),
       bodyLarge: base(size: 16, weight: FontWeight.w400, height: 1.5),
@@ -93,21 +93,21 @@ class AppTypography {
       bodySmall: base(size: 12, weight: FontWeight.w400, height: 1.45),
       labelLarge: base(
         size: 14,
-        weight: FontWeight.w600,
-        height: 1.3,
+        weight: FontWeight.w700,
+        height: 1.25,
         letterSpacing: 0.1,
       ),
       labelMedium: base(
         size: 12,
         weight: FontWeight.w600,
         height: 1.3,
-        letterSpacing: 0.1,
+        letterSpacing: 0.15,
       ),
       labelSmall: base(
         size: 11,
         weight: FontWeight.w500,
         height: 1.3,
-        letterSpacing: 0.1,
+        letterSpacing: 0.2,
       ),
     );
   }

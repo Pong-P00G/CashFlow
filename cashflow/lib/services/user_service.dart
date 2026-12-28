@@ -1,5 +1,4 @@
 import '../core/network/api_client.dart';
-import '../core/network/api_exception.dart';
 import '../core/utils/json_utils.dart';
 import '../models/app_user.dart';
 
@@ -9,14 +8,10 @@ class UserService {
 
   final ApiClient _api;
 
-  /// The API returns only the caller for normal users.
+  /// Reads the signed-in user's own row, regardless of role.
   Future<AppUser> getCurrentUser() async {
-    final data = await _api.get('/users', query: {'skip': 0, 'limit': 1});
-    final rows = asMapList(data);
-    if (rows.isEmpty) {
-      throw const ApiException('Could not load your profile.');
-    }
-    return AppUser.fromJson(rows.first);
+    final data = await _api.get('/users/me');
+    return AppUser.fromJson(asMap(data));
   }
 
   Future<AppUser> updateProfile(

@@ -14,6 +14,7 @@ import '../services/goal_service.dart';
 import '../services/settings_service.dart';
 import '../services/transaction_service.dart';
 import '../services/user_service.dart';
+import '../services/workspace_service.dart';
 
 /// Overridden in `main()` with the loaded [SharedPreferences] instance.
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
@@ -95,4 +96,8 @@ final goalServiceProvider = Provider<GoalService>((ref) {
 
 final settingsServiceProvider = Provider<SettingsService>((ref) {
   return SettingsService(ref.watch(apiClientProvider));
+});
+
+final workspaceServiceProvider = Provider<WorkspaceService>((ref) {
+  return WorkspaceService(ref.watch(apiClientProvider));
 });

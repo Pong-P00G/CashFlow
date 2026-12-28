@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../core/config/app_config.dart';
@@ -26,7 +26,32 @@ class SplashScreen extends StatelessWidget {
               child: Column(
                 children: [
                   const Spacer(),
-                  const _AnimatedLogo(),
+                  Container(
+                    width: 88,
+                    height: 88,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.38),
+                        width: 1.4,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF1B156E)
+                              .withValues(alpha: 0.28),
+                          blurRadius: 30,
+                          offset: const Offset(0, 16),
+                          spreadRadius: -8,
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.account_balance_wallet_rounded,
+                      color: Colors.white,
+                      size: 42,
+                    ),
+                  ),
                   const SizedBox(height: AppSpacing.xl),
                   Text(
                     AppConfig.appName,

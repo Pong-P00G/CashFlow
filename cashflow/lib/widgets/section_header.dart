@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Section title with an optional trailing text action.
 class SectionHeader extends StatelessWidget {
@@ -28,7 +28,7 @@ class SectionHeader extends StatelessWidget {
               title,
               style: theme.textTheme.titleMedium?.copyWith(
                 fontWeight: FontWeight.w700,
-                letterSpacing: -0.15,
+                letterSpacing: -0.2,
               ),
             ),
           ),
@@ -37,14 +37,31 @@ class SectionHeader extends StatelessWidget {
               onPressed: onAction,
               style: TextButton.styleFrom(
                 minimumSize: const Size(0, 34),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.only(
+                  left: 10,
+                  right: 4,
+                  top: 4,
+                  bottom: 4,
+                ),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                foregroundColor: scheme.primary,
+                foregroundColor: scheme.secondary,
                 textStyle: theme.textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.w700,
+                  letterSpacing: 0.2,
                 ),
               ),
-              child: Text(actionLabel!),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(actionLabel!),
+                  const SizedBox(width: 2),
+                  Icon(
+                    Icons.arrow_forward_rounded,
+                    size: 14,
+                    color: scheme.secondary,
+                  ),
+                ],
+              ),
             )
           else if (actionLabel != null)
             Text(

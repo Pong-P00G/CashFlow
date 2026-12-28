@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../core/theme/app_colors.dart';
 import '../core/theme/app_spacing.dart';
 import 'primary_button.dart';
 
@@ -33,20 +34,14 @@ class EmptyState extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 76,
-                height: 76,
+                width: 70,
+                height: 70,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      scheme.primary.withValues(alpha: 0.18),
-                      scheme.secondary.withValues(alpha: 0.10),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(26),
+                  color: scheme.primarySoft,
+                  borderRadius: BorderRadius.circular(22),
+                  border: Border.all(color: scheme.outline),
                 ),
-                child: icon,
+                child: Icon(icon, color: scheme.primary, size: 34),
               ),
               const SizedBox(height: AppSpacing.xl),
               Text(

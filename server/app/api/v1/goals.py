@@ -1,14 +1,14 @@
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.deps import CurrentUser
 from app.core.database import get_db
 from app.core.enum import User_Role
-from app.models import Savings_Goal
+from app.models import Goal_Contribution, Savings_Goal
 from app.schemas import SavingsGoalCreate, SavingsGoalRead, SavingsGoalUpdate
 
 router = APIRouter(prefix="/savings-goals", tags=["savings-goals"])
@@ -76,7 +76,7 @@ async def create_goal(
     current_user: CurrentUser,
 ) -> Any:
     data = payload.model_dump(exclude_unset=True)
-    if current_user.role != User_Role.ADMIN:
+    if current_user.role != User_Role.ADMIN or data.get("user_id") is None:
         data["user_id"] = current_user.user_id
     goal = Savings_Goal(**data)
     db.add(goal)
@@ -110,6 +110,11 @@ async def delete_goal(
     current_user: CurrentUser,
 ) -> Response:
     goal = await _get_visible_goal(savings_goal_id, current_user, db)
+    await db.execute(
+        delete(Goal_Contribution).where(
+            Goal_Contribution.goal_id == savings_goal_id
+        )
+    )
     await db.delete(goal)
     await _commit(db)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

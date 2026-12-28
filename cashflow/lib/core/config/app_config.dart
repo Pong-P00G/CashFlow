@@ -42,5 +42,6 @@ class AppConfig {
   static const onboardingSeenKey = 'onboarding_seen';
   static const themeKey = 'theme_mode';
   static const currencyKey = 'currency_code';
+  static const languageKey = 'language_code';
   static const notificationsKey = 'notifications_enabled';
 }

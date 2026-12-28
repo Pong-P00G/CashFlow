@@ -1,13 +1,13 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../widgets/brand_backdrop.dart';
-import '../../../widgets/brand_illustration.dart';
 import '../../../widgets/brand_mark.dart';
+import '../../../widgets/globe_illustration.dart';
 
 /// Shared layout for the login, register and forgot-password screens.
 ///
@@ -105,7 +105,7 @@ class AuthScaffold extends StatelessWidget {
                                   return const SizedBox.shrink();
                                 }
                                 return Center(
-                                  child: BrandIllustration(height: height),
+                                  child: GlobeIllustration(height: height),
                                 );
                               },
                             ),

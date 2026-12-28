@@ -13,8 +13,6 @@ from app.core.firebase import init_firebase
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Firebase Admin must be ready before the first token check.
-    init_firebase()
     # Schema comes from Alembic migrations. create_all is opt-in for local dev.
     if settings.auto_create_schema:
         async with engine.begin() as conn:
@@ -44,3 +42,12 @@ app.include_router(api_router, prefix=settings.api_v1_prefix)
 @app.get("/health", tags=["health"])
 async def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+# OpenCode auto-discovers a local vLLM server by probing /health and
+# /v1/models on 127.0.0.1:8000. CashFlow's dev API also listens on port 8000,
+# so answer that probe with an empty OpenAI-style model list instead of a 404.
+# This is not part of the CashFlow API and is intentionally hidden from /docs.
+@app.get("/v1/models", include_in_schema=False)
+async def vllm_discovery_probe() -> dict[str, object]:
+    return {"object": "list", "data": []}

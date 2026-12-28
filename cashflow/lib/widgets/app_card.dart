@@ -1,12 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_spacing.dart';
 
-/// Soft rounded surface used across the app.
+/// Paper-like rounded surface used across the app.
 ///
-/// Cards sit on a warm off-white canvas with a hairline border and a soft
-/// violet-tinted shadow. Pass [gradient] for a coloured feature card.
+/// Cards sit on a warm ivory canvas with a hairline border and a low, soft
+/// shadow. Pass [gradient] for a feature card.
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -34,17 +34,15 @@ class AppCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final radius = borderRadius ?? BorderRadius.circular(AppSpacing.radiusCard);
-    final side =
-        borderSide ??
-        BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.8));
+    final side = borderSide ?? BorderSide(color: scheme.outline);
     final shadows =
         shadow ??
         <BoxShadow>[
           BoxShadow(
             color: scheme.softShadow,
-            blurRadius: 26,
-            offset: const Offset(0, 12),
-            spreadRadius: -14,
+            blurRadius: 18,
+            offset: const Offset(0, 6),
+            spreadRadius: -8,
           ),
         ];
 

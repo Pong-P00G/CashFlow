@@ -76,7 +76,7 @@ async def create_category(
     current_user: CurrentUser,
 ) -> Any:
     data = payload.model_dump(exclude_unset=True)
-    if current_user.role != User_Role.ADMIN:
+    if current_user.role != User_Role.ADMIN or data.get("user_id") is None:
         data["user_id"] = current_user.user_id
     category = Category(**data)
     db.add(category)

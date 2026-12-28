@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Maps stored icon keys (strings like `restaurant`) to Material icons.
 class IconUtils {

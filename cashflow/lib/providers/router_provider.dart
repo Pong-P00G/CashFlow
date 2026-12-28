@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -15,6 +15,7 @@ import '../features/onboarding/onboarding_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/reports/reports_screen.dart';
 import '../features/settings/delete_account_screen.dart';
+import '../features/settings/language_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/settings/theme_currency_screen.dart';
 import '../features/shell/main_shell.dart';
@@ -22,6 +23,7 @@ import '../features/splash/splash_screen.dart';
 import '../features/transactions/transaction_details_route.dart';
 import '../features/transactions/transaction_form_screen.dart';
 import '../features/transactions/transactions_screen.dart';
+import '../models/enums.dart';
 import '../providers/auth_providers.dart';
 import '../providers/settings_providers.dart';
 import '../core/motion/app_motion.dart';
@@ -61,11 +63,6 @@ class _RouterRefreshNotifier extends ChangeNotifier {
 
 /// App router configuration.
 final routerProvider = Provider<GoRouter>((ref) {
-  final refresh = _RouterRefreshNotifier();
-  ref.listen(authStateChangesProvider, (_, _) => refresh.notify());
-  ref.listen(onboardingSeenProvider, (_, _) => refresh.notify());
-  ref.onDispose(refresh.dispose);
-
   return GoRouter(
     initialLocation: '/splash',
     refreshListenable: refresh,
@@ -195,17 +192,18 @@ final routerProvider = Provider<GoRouter>((ref) {
             _buildTransitionPage(context, state, const ThemeCurrencyScreen()),
       ),
       GoRoute(
+        path: '/settings/language',
+        builder: (context, state) => const LanguageScreen(),
+      ),
+      GoRoute(
         path: '/settings/delete',
         pageBuilder: (context, state) =>
             _buildTransitionPage(context, state, const DeleteAccountScreen()),
       ),
       GoRoute(
         path: '/transactions/add',
-        pageBuilder: (context, state) => _buildTransitionPage(
-          context,
-          state,
-          const TransactionFormScreen(transactionId: null),
-        ),
+        builder: (context, state) =>
+            const TransactionFormScreen(transactionId: null),
       ),
       GoRoute(
         path: '/transactions/:id',
@@ -300,4 +298,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
     ),
   );
+  ref.onDispose(router.dispose);
+  return router;
 });
