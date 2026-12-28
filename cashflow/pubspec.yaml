@@ -35,6 +35,8 @@ dependencies:
   flutter_svg: ^2.6.0
   flutter_animate: ^4.5.0
 
+  material_ui: any
+  cupertino_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter

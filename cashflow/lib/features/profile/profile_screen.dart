@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -358,8 +358,7 @@ class _StatusChip extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.color,
-    this.onGradient = false,
-  });
+  }) : onGradient = false;
 
   final String label;
   final IconData icon;

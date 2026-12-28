@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A vector globe with soft clouds, glows and a glassy ocean, inspired by the
 /// blue onboarding artwork in the visual references.

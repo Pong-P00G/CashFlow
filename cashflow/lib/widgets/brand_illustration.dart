@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A lightweight vector finance illustration used on auth, splash and
 /// onboarding screens. Everything is drawn with a [CustomPainter], so it stays
