@@ -159,7 +159,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           IconButton(
             tooltip: l10n.settings,
             icon: const Icon(Icons.settings_outlined),
+<<<<<<< HEAD
+            onPressed: () => context.push('/settings'),
+=======
             onPressed: () => context.pushReplacement('/settings'),
+>>>>>>> a270cc7d8ae13510fe6c7c0f06aabdc3d110842f
           ),
         ],
       ),

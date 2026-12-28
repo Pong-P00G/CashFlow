@@ -85,7 +85,11 @@ class _CreateGoalScreenState extends ConsumerState<CreateGoalScreen> {
           );
       if (!mounted) return;
       showAppSnackBar(context, 'Goal created');
-      context.pop();
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/budgets');
+      }
     } on ApiException catch (error) {
       if (!mounted) return;
       setState(() {

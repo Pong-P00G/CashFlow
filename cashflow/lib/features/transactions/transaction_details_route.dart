@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../models/transaction.dart';
 import '../../providers/finance_providers.dart';
@@ -36,7 +37,25 @@ class TransactionDetailsRoute extends ConsumerWidget {
       return Scaffold(
         appBar: AppBar(title: const Text('Transaction details')),
         body: Center(
-          child: Text('Transaction not found'),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Transaction not found'),
+              const SizedBox(height: 12),
+              Builder(
+                builder: (context) => TextButton(
+                  onPressed: () {
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go('/transactions');
+                    }
+                  },
+                  child: const Text('Back to transactions'),
+                ),
+              ),
+            ],
+          ),
         ),
       );
     }

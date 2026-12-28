@@ -151,6 +151,10 @@ class TransactionDetailsScreen extends ConsumerWidget {
         actions: [
           IconButton(
             tooltip: 'Edit transaction',
+<<<<<<< HEAD
+            onPressed: () =>
+                context.push('/transactions/${transaction.id}/edit'),
+=======
             icon: const Icon(Icons.edit_outlined),
             onPressed: () {
               Navigator.of(context).push(
@@ -161,6 +165,7 @@ class TransactionDetailsScreen extends ConsumerWidget {
                 ),
               );
             },
+>>>>>>> a270cc7d8ae13510fe6c7c0f06aabdc3d110842f
           ),
         ],
       ),

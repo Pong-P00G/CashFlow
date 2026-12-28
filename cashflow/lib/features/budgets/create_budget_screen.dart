@@ -91,7 +91,11 @@ class _CreateBudgetScreenState extends ConsumerState<CreateBudgetScreen> {
           );
       if (!mounted) return;
       showAppSnackBar(context, 'Budget created');
-      context.go('/budgets');
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/budgets');
+      }
     } on ApiException catch (error) {
       if (!mounted) return;
       setState(() {
