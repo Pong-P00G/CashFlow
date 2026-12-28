@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
+import '../core/theme/app_spacing.dart';
 
-/// Full-width gradient button with a loading state.
+/// Full-width ink button with a subtle gradient and a loading state.
 class PrimaryButton extends StatelessWidget {
   const PrimaryButton({
     super.key,
@@ -27,40 +28,40 @@ class PrimaryButton extends StatelessWidget {
     final scheme = theme.colorScheme;
     final enabled = onPressed != null && !loading;
     final gradient = destructive
-        ? const LinearGradient(colors: [Color(0xFFFF6B6B), Color(0xFFE5484D)])
+        ? const LinearGradient(colors: [Color(0xFFB8453F), Color(0xFF9C332E)])
         : AppColors.primaryGradient;
     final shadowColor = destructive
-        ? scheme.error.withValues(alpha: 0.28)
-        : AppColors.iris.withValues(alpha: 0.32);
+        ? scheme.error.withValues(alpha: 0.24)
+        : AppColors.ink.withValues(alpha: 0.22);
 
     final button = AnimatedOpacity(
       duration: const Duration(milliseconds: 160),
-      opacity: enabled ? 1 : 0.55,
+      opacity: enabled ? 1 : 0.5,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           boxShadow: [
             if (enabled)
               BoxShadow(
                 color: shadowColor,
-                blurRadius: 20,
-                offset: const Offset(0, 10),
-                spreadRadius: -8,
+                blurRadius: 16,
+                offset: const Offset(0, 6),
+                spreadRadius: -6,
               ),
           ],
         ),
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
           clipBehavior: Clip.antiAlias,
           child: Ink(
             decoration: BoxDecoration(
               gradient: gradient,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
             ),
             child: InkWell(
               onTap: enabled ? onPressed : null,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 54),
                 child: Padding(
@@ -85,7 +86,13 @@ class PrimaryButton extends StatelessWidget {
                         )
                       else ...[
                         if (icon != null) ...[
-                          Icon(icon, size: 20, color: Colors.white),
+                          Icon(
+                            icon,
+                            size: 19,
+                            color: destructive
+                                ? Colors.white
+                                : const Color(0xFFFFF7F2),
+                          ),
                           const SizedBox(width: 8),
                         ],
                         Flexible(
@@ -95,7 +102,7 @@ class PrimaryButton extends StatelessWidget {
                             style: theme.textTheme.labelLarge?.copyWith(
                               color: Colors.white,
                               fontWeight: FontWeight.w700,
-                              letterSpacing: 0.2,
+                              letterSpacing: 0.3,
                             ),
                           ),
                         ),

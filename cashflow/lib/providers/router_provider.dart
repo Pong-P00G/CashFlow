@@ -15,6 +15,7 @@ import '../features/onboarding/onboarding_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/reports/reports_screen.dart';
 import '../features/settings/delete_account_screen.dart';
+import '../features/settings/language_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/settings/theme_currency_screen.dart';
 import '../features/shell/main_shell.dart';
@@ -22,18 +23,27 @@ import '../features/splash/splash_screen.dart';
 import '../features/transactions/transaction_details_route.dart';
 import '../features/transactions/transaction_form_screen.dart';
 import '../features/transactions/transactions_screen.dart';
+import '../models/enums.dart';
 import '../providers/auth_providers.dart';
 import '../providers/settings_providers.dart';
 
 /// App router configuration.
 final routerProvider = Provider<GoRouter>((ref) {
-  return GoRouter(
+  // GoRouter needs a Listenable to run redirects again when auth or onboarding
+  // state changes.
+  final refresh = ValueNotifier<int>(0);
+  ref.listen(authStateChangesProvider, (_, _) => refresh.value++);
+  ref.listen(onboardingSeenProvider, (_, _) => refresh.value++);
+  ref.onDispose(refresh.dispose);
+
+  final router = GoRouter(
     initialLocation: '/splash',
+    refreshListenable: refresh,
     redirect: (context, state) {
       final location = state.matchedLocation;
-      final authState = ref.watch(authStateChangesProvider);
+      final authState = ref.read(authStateChangesProvider);
       final isLoggedIn = authState.value != null;
-      final onboardingSeen = ref.watch(onboardingSeenProvider);
+      final onboardingSeen = ref.read(onboardingSeenProvider);
 
       // Splash: wait for the auth stream before choosing a destination.
       if (location == '/splash') {
@@ -148,13 +158,36 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ThemeCurrencyScreen(),
       ),
       GoRoute(
+        path: '/settings/language',
+        builder: (context, state) => const LanguageScreen(),
+      ),
+      GoRoute(
         path: '/settings/delete',
         builder: (context, state) => const DeleteAccountScreen(),
       ),
       GoRoute(
         path: '/transactions/add',
-        builder: (context, state) =>
-            const TransactionFormScreen(transactionId: null),
+        builder: (context, state) {
+          final typeParam = state.uri.queryParameters['type'];
+          return TransactionFormScreen(
+            initialType: typeParam == null
+                ? null
+                : TransactionType.fromValue(typeParam),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/transactions/:id/edit',
+        builder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '');
+          if (id == null) {
+            return Scaffold(
+              appBar: AppBar(title: const Text('Edit transaction')),
+              body: const Center(child: Text('Invalid transaction id')),
+            );
+          }
+          return TransactionFormScreen(transactionId: id);
+        },
       ),
       GoRoute(
         path: '/transactions/:id',
@@ -181,4 +214,6 @@ final routerProvider = Provider<GoRouter>((ref) {
     errorBuilder: (context, state) =>
         Scaffold(body: Center(child: Text('Page not found: ${state.uri}'))),
   );
+  ref.onDispose(router.dispose);
+  return router;
 });

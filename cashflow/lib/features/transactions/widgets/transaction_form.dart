@@ -25,11 +25,16 @@ class TransactionForm extends ConsumerStatefulWidget {
   const TransactionForm({
     super.key,
     this.existing,
+    this.initialType,
     this.onSaved,
     this.compact = false,
   });
 
   final TransactionModel? existing;
+
+  /// Pre-selected type for a new transaction (for example from Home's
+  /// "Add income" shortcut).
+  final TransactionType? initialType;
   final VoidCallback? onSaved;
   final bool compact;
 
@@ -57,7 +62,8 @@ class _TransactionFormState extends ConsumerState<TransactionForm> {
   void initState() {
     super.initState();
     final existing = widget.existing;
-    _type = existing?.type ?? TransactionType.expense;
+    _type =
+        existing?.type ?? widget.initialType ?? TransactionType.expense;
     _accountId = existing?.accountId;
     _categoryId = existing?.categoryId;
     _destinationId = existing?.destinationAccountId;

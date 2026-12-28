@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/enums.dart';
 import '../../models/transaction.dart';
 import '../../providers/finance_providers.dart';
+import '../../widgets/app_card.dart';
 import '../../widgets/async_value_view.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/transaction_tile.dart';
@@ -68,15 +70,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     false);
           }).toList();
 
-          final rows = <Object>[];
-          String? lastLabel;
+          // Group rows by day so each date becomes a heading above a single
+          // rounded white card, filling the gaps left by the flat row tile.
+          final sections = <_DaySection>[];
           for (final transaction in filtered) {
             final label = Formatters.dayLabel(transaction.transactionDate);
-            if (label != lastLabel) {
-              rows.add(label);
-              lastLabel = label;
+            if (sections.isEmpty || sections.last.label != label) {
+              sections.add(_DaySection(label, [transaction]));
+            } else {
+              sections.last.transactions.add(transaction);
             }
-            rows.add(transaction);
           }
 
           return Column(
@@ -135,7 +138,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 6),
               Expanded(
                 child: filtered.isEmpty
                     ? ListView(
@@ -163,30 +166,71 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                     : ListView.builder(
                         physics: const AlwaysScrollableScrollPhysics(),
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 110),
-                        itemCount: rows.length,
+                        itemCount: sections.length,
                         itemBuilder: (context, index) {
-                          final row = rows[index];
-                          if (row is String) {
-                            return Padding(
-                              padding: const EdgeInsets.only(top: 8, bottom: 6),
-                              child: Text(
-                                row,
-                                style: theme.textTheme.labelLarge?.copyWith(
-                                  color: scheme.onSurfaceVariant,
+                          final section = sections[index];
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(4, 12, 4, 8),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        section.label,
+                                        style: theme.textTheme.labelLarge
+                                            ?.copyWith(
+                                              color: scheme.onSurfaceVariant,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                      ),
+                                    ),
+                                    Text(
+                                      '${section.transactions.length}',
+                                      style: theme.textTheme.labelSmall
+                                          ?.copyWith(
+                                            color: scheme.onSurfaceVariant,
+                                          ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            );
-                          }
-                          final transaction = row as TransactionModel;
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
-                            child: TransactionTile(
-                              transaction: transaction,
-                              showDate: false,
-                              onTap: () => context.push(
-                                '/transactions/${transaction.id}',
+                              AppCard(
+                                borderRadius: BorderRadius.circular(22),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 4,
+                                ),
+                                child: Column(
+                                  children: [
+                                    for (var i = 0;
+                                        i < section.transactions.length;
+                                        i++) ...[
+                                      TransactionTile(
+                                        transaction:
+                                            section.transactions[i],
+                                        showDate: false,
+                                        onTap: () => context.push(
+                                          '/transactions/'
+                                          '${section.transactions[i].id}',
+                                        ),
+                                      ),
+                                      if (i != section.transactions.length - 1)
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: AppSpacing.md,
+                                          ),
+                                          child: Divider(
+                                            height: 1,
+                                            color: scheme.outlineVariant
+                                                .withValues(alpha: 0.7),
+                                          ),
+                                        ),
+                                    ],
+                                  ],
+                                ),
                               ),
-                            ),
+                            ],
                           );
                         },
                       ),
@@ -197,6 +241,13 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       ),
     );
   }
+}
+
+class _DaySection {
+  _DaySection(this.label, this.transactions);
+
+  final String label;
+  final List<TransactionModel> transactions;
 }
 
 class _FilterChip extends StatelessWidget {

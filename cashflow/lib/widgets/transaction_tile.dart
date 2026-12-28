@@ -8,10 +8,10 @@ import '../models/enums.dart';
 import '../models/transaction.dart';
 import '../providers/finance_providers.dart';
 import 'amount_text.dart';
-import 'app_card.dart';
 import 'category_badge.dart';
 
-/// One transaction row used on lists and previews.
+/// One flat transaction row used inside grouped cards on Home and
+/// Transactions. The parent card supplies the surface, border and dividers.
 class TransactionTile extends ConsumerWidget {
   const TransactionTile({
     super.key,
@@ -38,62 +38,72 @@ class TransactionTile extends ConsumerWidget {
         transaction.status.label,
     ];
 
-    return AppCard(
-      borderRadius: BorderRadius.circular(18),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-      onTap: onTap,
-      child: Row(
-        children: [
-          CategoryBadge(
-            icon: category?.icon,
-            colorHex: category?.color ?? _typeColor(transaction.type),
-            size: 42,
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  transaction.title,
-                  style: theme.textTheme.titleSmall,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  parts.join(' · '),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppSpacing.radiusSm),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
             children: [
-              AmountText(
-                amount: transaction.amount,
-                currency: transaction.currencyCode,
-                type: transaction.type,
-                style: theme.textTheme.titleSmall,
+              CategoryBadge(
+                icon: category?.icon,
+                colorHex: category?.color ?? _typeColor(transaction.type),
+                size: 42,
               ),
-              if (showDate) ...[
-                const SizedBox(height: 2),
-                Text(
-                  Formatters.date(transaction.transactionDate),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: scheme.onSurfaceVariant,
-                  ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      transaction.title,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.1,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      parts.join(' · '),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
-              ],
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  AmountText(
+                    amount: transaction.amount,
+                    currency: transaction.currencyCode,
+                    type: transaction.type,
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  if (showDate) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      Formatters.date(transaction.transactionDate),
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -101,11 +111,11 @@ class TransactionTile extends ConsumerWidget {
   static String _typeColor(TransactionType type) {
     switch (type) {
       case TransactionType.income:
-        return '#15B77E';
+        return '#1E9E6A';
       case TransactionType.expense:
-        return '#FF6B4A';
+        return '#D75A3C';
       case TransactionType.transfer:
-        return '#6558F5';
+        return '#E4612C';
     }
   }
 }

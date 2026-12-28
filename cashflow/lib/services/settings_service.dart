@@ -31,12 +31,14 @@ class SettingsService {
   Future<void> sync({
     String? theme,
     String? currency,
+    String? language,
     bool? notificationsEnabled,
   }) async {
     final current = await _getOrCreate();
     final changes = <String, dynamic>{
       'theme': ?theme,
       'currency': ?currency,
+      'language': ?language,
       'notifications_enabled': ?notificationsEnabled,
     };
     if (changes.isEmpty) return;

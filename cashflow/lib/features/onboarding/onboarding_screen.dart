@@ -6,7 +6,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../providers/settings_providers.dart';
 import '../../widgets/brand_backdrop.dart';
-import '../../widgets/brand_illustration.dart';
+import '../../widgets/globe_illustration.dart';
 import '../../widgets/primary_button.dart';
 
 enum _ArtworkKind { overview, plan, insights }
@@ -30,8 +30,9 @@ class _OnboardingPage {
 const _pages = <_OnboardingPage>[
   _OnboardingPage(
     step: '01',
-    title: 'All your money in one place',
-    message: 'Add your accounts and watch your balance change with every transaction.',
+    title: 'Smart finance for everyday life',
+    message:
+        'Track every account, expense and goal in one beautifully simple place.',
     gradient: AppColors.authGradient,
     artwork: _ArtworkKind.overview,
   ),
@@ -42,7 +43,7 @@ const _pages = <_OnboardingPage>[
     gradient: LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [Color(0xFF9070FF), Color(0xFF6C5CF6), Color(0xFF4B3AD4)],
+      colors: [Color(0xFFF08A4B), Color(0xFFD9612B), Color(0xFF8A3410)],
     ),
     artwork: _ArtworkKind.plan,
   ),
@@ -53,7 +54,7 @@ const _pages = <_OnboardingPage>[
     gradient: LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [Color(0xFF4B83FF), Color(0xFF3F5BF6), Color(0xFF2A35B8)],
+      colors: [Color(0xFF5A5248), Color(0xFF36302A), Color(0xFF1C1915)],
     ),
     artwork: _ArtworkKind.insights,
   ),
@@ -293,7 +294,7 @@ class _OnboardingArtwork extends StatelessWidget {
   Widget build(BuildContext context) {
     switch (kind) {
       case _ArtworkKind.overview:
-        return const BrandIllustration(height: 190);
+        return const GlobeIllustration(height: 204);
       case _ArtworkKind.plan:
         return const _PlanArtwork();
       case _ArtworkKind.insights:
@@ -339,7 +340,7 @@ class _PlanArtwork extends StatelessWidget {
                 borderRadius: BorderRadius.circular(22),
                 boxShadow: const [
                   BoxShadow(
-                    color: Color(0x38140F5A),
+                    color: Color(0x33000000),
                     blurRadius: 22,
                     offset: Offset(0, 12),
                     spreadRadius: -6,
@@ -355,7 +356,7 @@ class _PlanArtwork extends StatelessWidget {
                         width: 28,
                         height: 28,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFECE9FF),
+                          color: const Color(0xFFFCEBE2),
                           borderRadius: BorderRadius.circular(9),
                         ),
                         child: const Icon(
@@ -369,7 +370,7 @@ class _PlanArtwork extends StatelessWidget {
                         width: 78,
                         height: 7,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE4DFEC),
+                          color: const Color(0xFFEDE7DC),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -434,7 +435,7 @@ class _PlanArtwork extends StatelessWidget {
                     child: LinearProgressIndicator(
                       value: 0.68,
                       minHeight: 8,
-                      backgroundColor: const Color(0xFFEFEBF6),
+                      backgroundColor: const Color(0xFFF0EBE1),
                       valueColor: const AlwaysStoppedAnimation<Color>(
                         AppColors.iris,
                       ),
@@ -451,7 +452,7 @@ class _PlanArtwork extends StatelessWidget {
                         width: 58,
                         height: 5,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE9E5F2),
+                          color: const Color(0xFFEDE7DC),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -474,7 +475,7 @@ class _PlanArtwork extends StatelessWidget {
               border: Border.all(color: Colors.white, width: 3),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x33140F5A),
+                  color: Color(0x29000000),
                   blurRadius: 14,
                   offset: Offset(0, 7),
                 ),
@@ -497,7 +498,7 @@ class _PlanArtwork extends StatelessWidget {
               borderRadius: BorderRadius.circular(16),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x33140F5A),
+                  color: Color(0x29000000),
                   blurRadius: 16,
                   offset: Offset(0, 8),
                   spreadRadius: -4,
@@ -528,7 +529,7 @@ class _PlanArtwork extends StatelessWidget {
                       width: 42,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF2B2644),
+                        color: const Color(0xFF2A2620),
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),
@@ -537,7 +538,7 @@ class _PlanArtwork extends StatelessWidget {
                       width: 28,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFDCD7E9),
+                        color: const Color(0xFFDAD3C6),
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),
@@ -615,7 +616,7 @@ class _InsightsArtwork extends StatelessWidget {
                 borderRadius: BorderRadius.circular(22),
                 boxShadow: const [
                   BoxShadow(
-                    color: Color(0x38140F5A),
+                    color: Color(0x33000000),
                     blurRadius: 22,
                     offset: Offset(0, 12),
                     spreadRadius: -6,
@@ -631,7 +632,7 @@ class _InsightsArtwork extends StatelessWidget {
                         width: 28,
                         height: 28,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFECE9FF),
+                          color: const Color(0xFFFCEBE2),
                           borderRadius: BorderRadius.circular(9),
                         ),
                         child: const Icon(
@@ -648,7 +649,7 @@ class _InsightsArtwork extends StatelessWidget {
                             width: 66,
                             height: 6,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF2B2644),
+                              color: const Color(0xFF2A2620),
                               borderRadius: BorderRadius.circular(3),
                             ),
                           ),
@@ -657,7 +658,7 @@ class _InsightsArtwork extends StatelessWidget {
                             width: 42,
                             height: 5,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFDDD8EA),
+                              color: const Color(0xFFDAD3C6),
                               borderRadius: BorderRadius.circular(3),
                             ),
                           ),
@@ -696,9 +697,9 @@ class _InsightsArtwork extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: const [
-                              _MiniBar(height: 24, color: Color(0xFFDDD8F5)),
-                              _MiniBar(height: 38, color: Color(0xFFB7ADFF)),
-                              _MiniBar(height: 30, color: Color(0xFFDDD8F5)),
+                              _MiniBar(height: 24, color: Color(0xFFF6D9C8)),
+                              _MiniBar(height: 38, color: Color(0xFFF3B590)),
+                              _MiniBar(height: 30, color: Color(0xFFF6D9C8)),
                               _MiniBar(height: 50, color: AppColors.iris),
                               _MiniBar(height: 42, color: AppColors.amber),
                             ],
@@ -717,7 +718,7 @@ class _InsightsArtwork extends StatelessWidget {
                                 child: CircularProgressIndicator(
                                   value: 0.72,
                                   strokeWidth: 7,
-                                  backgroundColor: Color(0xFFEFEBF6),
+                                  backgroundColor: Color(0xFFF0EBE1),
                                   color: AppColors.emerald,
                                   strokeCap: StrokeCap.round,
                                 ),
@@ -755,7 +756,7 @@ class _InsightsArtwork extends StatelessWidget {
               border: Border.all(color: Colors.white, width: 3),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x33140F5A),
+                  color: Color(0x29000000),
                   blurRadius: 14,
                   offset: Offset(0, 7),
                 ),
@@ -778,7 +779,7 @@ class _InsightsArtwork extends StatelessWidget {
               borderRadius: BorderRadius.circular(999),
               boxShadow: const [
                 BoxShadow(
-                  color: Color(0x33140F5A),
+                  color: Color(0x29000000),
                   blurRadius: 14,
                   offset: Offset(0, 7),
                   spreadRadius: -4,

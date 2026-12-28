@@ -1,34 +1,36 @@
 import 'package:flutter/material.dart';
 
-/// Brand palette: iris violet primary, royal blue secondary and warm neutrals.
+/// Brand palette: warm ivory canvas, ink-black surfaces and a tangerine accent.
 ///
-/// The palette takes cues from two visual references: a soft violet finance
-/// dashboard with warm off-white surfaces and a blue illustrated onboarding
-/// flow. Old token names (`emerald`, `indigo`, ...) are kept as aliases so
-/// existing data-driven widgets continue to compile and pick up the refresh.
+/// The renovation moves away from the cool violet-blue dashboard look toward
+/// an editorial, paper-like palette. Ink is the primary action colour, the
+/// tangerine accent adds energy, and semantic green/red stay reserved for
+/// money figures. Old token names (`iris`, `royal`, `indigo`, ...) are kept as
+/// aliases so existing widgets continue to compile and pick up the refresh.
 class AppColors {
   AppColors._();
 
-  // Brand
-  static const iris = Color(0xFF6558F5);
-  static const irisBright = Color(0xFF9D92FF);
-  static const irisDeep = Color(0xFF372BA8);
-  static const irisSoft = Color(0xFFECE9FF);
-  static const irisMist = Color(0xFFF4F2FF);
+  // Brand accent — tangerine
+  static const iris = Color(0xFFE4612C);
+  static const irisBright = Color(0xFFFFA07A);
+  static const irisDeep = Color(0xFF7A2E0E);
+  static const irisSoft = Color(0xFFFCEBE2);
+  static const irisMist = Color(0xFFFDF6F1);
 
-  static const royal = Color(0xFF3F5BF6);
-  static const royalBright = Color(0xFF7C91FF);
-  static const royalDeep = Color(0xFF2536C4);
-  static const royalSoft = Color(0xFFE4E9FF);
+  // Ink / charcoal
+  static const royal = Color(0xFF23201C);
+  static const royalBright = Color(0xFF57524A);
+  static const royalDeep = Color(0xFF12110F);
+  static const royalSoft = Color(0xFFEFEAE1);
 
-  static const lavender = Color(0xFFB6A9FF);
+  static const lavender = Color(0xFFE7D8C7);
 
   // Semantic aliases
-  static const emerald = Color(0xFF15B77E);
-  static const emeraldStrong = Color(0xFF0A9163);
-  static const emeraldDeep = Color(0xFF063D2C);
-  static const emeraldSoft = Color(0xFFE1F7EE);
-  static const emeraldBright = Color(0xFF56DDAE);
+  static const emerald = Color(0xFF1E9E6A);
+  static const emeraldStrong = Color(0xFF0E7C52);
+  static const emeraldDeep = Color(0xFF0A3B2B);
+  static const emeraldSoft = Color(0xFFE3F3EA);
+  static const emeraldBright = Color(0xFF5ED29B);
 
   static const indigo = iris;
   static const indigoBright = irisBright;
@@ -36,104 +38,114 @@ class AppColors {
   static const indigoSoft = irisSoft;
 
   // Accents
-  static const coral = Color(0xFFFF6B4A);
-  static const coralSoft = Color(0xFFFFEFEA);
-  static const coralDeep = Color(0xFF9E2F17);
-  static const coralBright = Color(0xFFFFA38C);
+  static const coral = Color(0xFFD75A3C);
+  static const coralSoft = Color(0xFFFBEDE8);
+  static const coralDeep = Color(0xFF7C2A18);
+  static const coralBright = Color(0xFFF79E85);
 
-  static const amber = Color(0xFFF6A723);
-  static const amberSoft = Color(0xFFFFF4DC);
-  static const amberDeep = Color(0xFF7A4A05);
-  static const amberBright = Color(0xFFFFD48A);
+  static const amber = Color(0xFFD99A2B);
+  static const amberSoft = Color(0xFFFBF1DC);
+  static const amberDeep = Color(0xFF74490A);
+  static const amberBright = Color(0xFFF3C97A);
 
-  static const sky = Color(0xFF2FA8FF);
-  static const skySoft = Color(0xFFE6F5FF);
-  static const skyDeep = Color(0xFF0B4C7E);
-  static const skyBright = Color(0xFF8FD4FF);
+  static const sky = Color(0xFF3F86B5);
+  static const skySoft = Color(0xFFE6F1F7);
+  static const skyDeep = Color(0xFF0F3E5C);
+  static const skyBright = Color(0xFF8DC2E0);
 
-  static const blush = Color(0xFFEC4899);
+  static const blush = Color(0xFFC05A79);
 
-  // Light surfaces
-  static const cream = Color(0xFFF7F4EF);
-  static const creamDeep = Color(0xFFEFEAE3);
+  // Light surfaces — warm paper canvas
+  static const cream = Color(0xFFF6F3EC);
+  static const creamDeep = Color(0xFFECE7DC);
   static const lightBackground = cream;
   static const lightSurface = Color(0xFFFFFFFF);
-  static const lightSurfaceLow = Color(0xFFFBF9F6);
-  static const ink = Color(0xFF17142B);
-  static const inkMuted = Color(0xFF6E6885);
-  static const inkSoft = Color(0xFF9B95AD);
-  static const border = Color(0xFFE4DFEC);
-  static const borderSoft = Color(0xFFEFEBF4);
+  static const lightSurfaceLow = Color(0xFFFCFAF6);
+  static const ink = Color(0xFF1C1A17);
+  static const inkMuted = Color(0xFF6B665D);
+  static const inkSoft = Color(0xFF9B958A);
+  static const border = Color(0xFFE6E0D4);
+  static const borderSoft = Color(0xFFF1ECE3);
 
-  // Dark surfaces
-  static const darkBackground = Color(0xFF0F0D1D);
-  static const darkSurface = Color(0xFF19162C);
-  static const darkSurfaceLow = Color(0xFF151226);
-  static const darkInk = Color(0xFFF5F3FF);
-  static const darkInkMuted = Color(0xFFA7A2BD);
-  static const darkBorder = Color(0xFF322C4D);
-  static const darkBorderSoft = Color(0xFF28233F);
+  // Dark surfaces — warm charcoal
+  static const darkBackground = Color(0xFF100F0D);
+  static const darkSurface = Color(0xFF1A1815);
+  static const darkSurfaceLow = Color(0xFF141310);
+  static const darkInk = Color(0xFFF6F2E9);
+  static const darkInkMuted = Color(0xFFA9A194);
+  static const darkBorder = Color(0xFF322E28);
+  static const darkBorderSoft = Color(0xFF25221D);
 
   // Semantic finance colors
   static const income = emeraldStrong;
   static const incomeDark = emeraldBright;
-  static const expense = Color(0xFFE5484D);
-  static const expenseDark = Color(0xFFFF8A8F);
+  static const expense = Color(0xFFC8463F);
+  static const expenseDark = Color(0xFFFF9C92);
 
   static const positive = emeraldStrong;
   static const positiveDark = emeraldBright;
-  static const negative = Color(0xFFE5484D);
-  static const negativeDark = Color(0xFFFF8A8F);
+  static const negative = Color(0xFFC8463F);
+  static const negativeDark = Color(0xFFFF9C92);
 
   // Gradients
+
+  /// Deep charcoal-to-espresso hero gradient for the dashboard and plan cards.
   static const heroGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF9B7BFF), Color(0xFF7357F6), Color(0xFF5644E8)],
+    colors: [Color(0xFF12110F), Color(0xFF241F19), Color(0xFF3D2A1B)],
+    stops: [0.0, 0.55, 1.0],
   );
 
   static const authGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF6678FF), Color(0xFF4C5CF0), Color(0xFF3730C9)],
+    colors: [Color(0xFF1E1B17), Color(0xFF2C2620), Color(0xFF40301F)],
   );
 
   static const primaryGradient = LinearGradient(
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
-    colors: [Color(0xFF6C5CF6), Color(0xFF4B54EF)],
+    colors: [Color(0xFF2A2620), Color(0xFF14120F)],
+  );
+
+  /// Warm espresso gradient used on the transaction detail hero card.
+  static const transactionGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF3E3024), Color(0xFF2A221B), Color(0xFF171411)],
   );
 
   static const coralGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFFF9475), Color(0xFFFF5D46)],
+    colors: [Color(0xFFFF9475), Color(0xFFE4612C)],
   );
 
   static const mintGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF49D6A8), Color(0xFF12A97B)],
+    colors: [Color(0xFF4FD6A1), Color(0xFF149A6B)],
   );
 
   static const amberGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFFFD36E), Color(0xFFF59E0B)],
+    colors: [Color(0xFFF5CE7E), Color(0xFFDD9820)],
   );
 
   /// Default category/account swatches (hex strings stored in the API).
   static const swatches = <String>[
-    '#6558F5',
-    '#2FA8FF',
-    '#15B77E',
-    '#F6A723',
-    '#FF6B4A',
-    '#EC4899',
-    '#3F5BF6',
-    '#14B8A6',
-    '#FB923C',
-    '#8B87A3',
+    '#E4612C',
+    '#D99A2B',
+    '#1E9E6A',
+    '#3F86B5',
+    '#C05A79',
+    '#8A6FC2',
+    '#23201C',
+    '#5B8C7B',
+    '#B5763E',
+    '#8E887D',
   ];
 
   static Color fromHex(String? hex, {Color fallback = iris}) {
@@ -163,29 +175,30 @@ extension FinanceColors on ColorScheme {
       ? AppColors.negativeDark
       : AppColors.negative;
 
+  /// Tangerine brand accent.
   Color get accent =>
       brightness == Brightness.dark ? AppColors.irisBright : AppColors.iris;
 
   Color get accentSoft =>
-      brightness == Brightness.dark ? AppColors.irisDeep : AppColors.irisSoft;
+      brightness == Brightness.dark ? const Color(0xFF3F2416) : AppColors.irisSoft;
 
-  Color get primarySoft => brightness == Brightness.dark
-      ? const Color(0xFF2B2468)
-      : AppColors.irisSoft;
+  /// Soft sand panel tied to the ink primary.
+  Color get primarySoft =>
+      brightness == Brightness.dark ? const Color(0xFF2A2620) : AppColors.royalSoft;
 
   /// Soft tinted panel for positive figures.
   Color get positiveSoft => brightness == Brightness.dark
-      ? const Color(0xFF123B30)
+      ? const Color(0xFF12352A)
       : AppColors.emeraldSoft;
 
   /// Soft tinted panel for negative figures.
   Color get negativeSoft => brightness == Brightness.dark
-      ? const Color(0xFF472026)
-      : AppColors.coralSoft;
+      ? const Color(0xFF3F1F1F)
+      : const Color(0xFFFAE9E6);
 
   /// Soft tinted panel for tertiary / warning figures.
   Color get warningSoft => brightness == Brightness.dark
-      ? const Color(0xFF463112)
+      ? const Color(0xFF3B2D15)
       : AppColors.amberSoft;
 
   /// Soft tinted panel for small blue accents.
@@ -193,11 +206,11 @@ extension FinanceColors on ColorScheme {
       brightness == Brightness.dark ? AppColors.skyBright : AppColors.sky;
 
   Color get infoSoft => brightness == Brightness.dark
-      ? const Color(0xFF14344F)
+      ? const Color(0xFF17303F)
       : AppColors.skySoft;
 
   /// Shadow used for floating cards and buttons.
   Color get softShadow => brightness == Brightness.dark
       ? const Color(0x66000000)
-      : const Color(0x1F35236B);
+      : const Color(0x142B2418);
 }

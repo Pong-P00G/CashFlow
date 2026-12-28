@@ -94,9 +94,6 @@ async def ensure_user(claims: dict, session: AsyncSession) -> User:
         ):
             pending.firebase_uid = uid
             pending.is_verified = bool(claims.get("email_verified"))
-            picture = claims.get("picture")
-            if picture:
-                pending.photo_url = picture
             pending.last_login = utcnow()
             try:
                 await session.commit()
@@ -111,7 +108,6 @@ async def ensure_user(claims: dict, session: AsyncSession) -> User:
                 firebase_uid=uid,
                 email=email,
                 username=None,
-                photo_url=claims.get("picture"),
                 is_verified=bool(claims.get("email_verified")),
             )
             session.add(user)
@@ -128,11 +124,6 @@ async def ensure_user(claims: dict, session: AsyncSession) -> User:
     else:
         # keep profile state in sync and record login
         user.is_verified = bool(claims.get("email_verified"))
-        # only overwrite when Firebase supplies one: the claim is absent for
-        # accounts without a profile photo, and absent must not erase the stored URL
-        picture = claims.get("picture")
-        if picture:
-            user.photo_url = picture
         user.last_login = utcnow()
         await session.commit()
 

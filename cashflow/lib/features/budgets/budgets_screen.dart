@@ -147,7 +147,7 @@ class _PlanHero extends StatelessWidget {
                     onPressed: onCreateGoal,
                     style: FilledButton.styleFrom(
                       backgroundColor: Colors.white,
-                      foregroundColor: AppColors.irisDeep,
+                      foregroundColor: AppColors.ink,
                       minimumSize: const Size(0, 46),
                       padding: const EdgeInsets.symmetric(horizontal: 18),
                       shape: const StadiumBorder(),

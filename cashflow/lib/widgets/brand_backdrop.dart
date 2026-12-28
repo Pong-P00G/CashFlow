@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../core/theme/app_colors.dart';
 
-/// Layered gradient background with soft glows, rings and a gentle wave.
+/// Layered warm gradient background with soft glows, arcs and fine rings.
 ///
 /// Used behind hero sections on the home dashboard, auth screens, splash and
-/// onboarding to recreate the depth of the reference designs.
+/// onboarding to give the dark surfaces depth without the old blue aurora.
 class HeroBackdrop extends StatelessWidget {
   const HeroBackdrop({
     super.key,
@@ -45,54 +45,55 @@ class _AuroraPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     if (w <= 0 || h <= 0) return;
-    final accentColor = accent ?? const Color(0xFFFFB6E5);
+    final accentColor = accent ?? const Color(0xFFFF8A5C);
 
+    // Warm glow in the upper right corner.
     _glow(
       canvas,
-      Offset(w * 0.10, h * 0.02),
-      w * 0.72,
-      Colors.white.withValues(alpha: 0.22),
+      Offset(w * 0.96, h * 0.08),
+      w * 0.66,
+      accentColor.withValues(alpha: 0.30),
     );
+    // Soft cream light across the top left.
     _glow(
       canvas,
-      Offset(w * 0.98, h * 0.06),
+      Offset(w * 0.06, -h * 0.04),
+      w * 0.62,
+      Colors.white.withValues(alpha: 0.10),
+    );
+    // Deep grounding shade in the lower right.
+    _glow(
+      canvas,
+      Offset(w * 0.90, h * 1.06),
+      w * 0.72,
+      const Color(0xFF0A0908).withValues(alpha: 0.35),
+    );
+
+    // Thin sweeping arc across the lower area.
+    final arc = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..color = Colors.white.withValues(alpha: 0.08);
+    canvas.drawCircle(Offset(w * 0.5, h * 1.25), w * 0.78, arc);
+    canvas.drawCircle(
+      Offset(w * 0.5, h * 1.32),
       w * 0.58,
-      accentColor.withValues(alpha: 0.22),
-    );
-    _glow(
-      canvas,
-      Offset(w * 0.92, h * 1.02),
-      w * 0.72,
-      const Color(0xFF2A1DB5).withValues(alpha: 0.42),
+      arc..color = Colors.white.withValues(alpha: 0.06),
     );
 
-    // Soft wave across the lower third.
-    final wave = Path()
-      ..moveTo(0, h * 0.68)
-      ..quadraticBezierTo(w * 0.32, h * 0.50, w * 0.66, h * 0.72)
-      ..quadraticBezierTo(w * 0.86, h * 0.85, w, h * 0.72)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(
-      wave,
-      Paint()..color = Colors.white.withValues(alpha: 0.055),
-    );
-
-    // Delicate outline rings.
+    // Concentric rings in the top right.
     final ring = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2
-      ..color = Colors.white.withValues(alpha: 0.11);
-    canvas.drawCircle(Offset(w * 0.88, -h * 0.06), w * 0.30, ring);
-    canvas.drawCircle(Offset(w * 0.02, h * 0.34), w * 0.16, ring);
+      ..color = Colors.white.withValues(alpha: 0.10);
+    canvas.drawCircle(Offset(w * 0.92, h * 0.02), w * 0.26, ring);
+    canvas.drawCircle(Offset(w * 0.92, h * 0.02), w * 0.38, ring);
 
-    // Scattered specks.
-    final speck = Paint()..color = Colors.white.withValues(alpha: 0.22);
-    canvas.drawCircle(Offset(w * 0.70, h * 0.20), 2.0, speck);
-    canvas.drawCircle(Offset(w * 0.26, h * 0.16), 1.6, speck);
-    canvas.drawCircle(Offset(w * 0.56, h * 0.10), 1.2, speck);
-    canvas.drawCircle(Offset(w * 0.16, h * 0.54), 2.2, speck);
+    // A few muted specks.
+    final speck = Paint()..color = Colors.white.withValues(alpha: 0.18);
+    canvas.drawCircle(Offset(w * 0.70, h * 0.20), 1.8, speck);
+    canvas.drawCircle(Offset(w * 0.26, h * 0.16), 1.4, speck);
+    canvas.drawCircle(Offset(w * 0.16, h * 0.54), 2.0, speck);
   }
 
   void _glow(Canvas canvas, Offset center, double radius, Color color) {

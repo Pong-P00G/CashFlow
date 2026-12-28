@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/config/app_config.dart';
+import '../core/l10n/app_localizations.dart';
 import '../models/currency.dart';
 import 'auth_providers.dart';
 import 'core_providers.dart';
@@ -15,26 +16,31 @@ class AppSettingsState extends Equatable {
   const AppSettingsState({
     this.themeMode = ThemeMode.system,
     this.currencyCode = 'USD',
+    this.languageCode = 'en',
     this.onboardingSeen = false,
     this.notificationsEnabled = true,
   });
 
   final ThemeMode themeMode;
   final String currencyCode;
+  final String languageCode;
   final bool onboardingSeen;
   final bool notificationsEnabled;
 
   AppCurrency get currency => AppCurrency.byCode(currencyCode);
+  AppLanguage get language => AppLanguage.byCode(languageCode);
 
   AppSettingsState copyWith({
     ThemeMode? themeMode,
     String? currencyCode,
+    String? languageCode,
     bool? onboardingSeen,
     bool? notificationsEnabled,
   }) {
     return AppSettingsState(
       themeMode: themeMode ?? this.themeMode,
       currencyCode: currencyCode ?? this.currencyCode,
+      languageCode: languageCode ?? this.languageCode,
       onboardingSeen: onboardingSeen ?? this.onboardingSeen,
       notificationsEnabled:
           notificationsEnabled ?? this.notificationsEnabled,
@@ -45,6 +51,7 @@ class AppSettingsState extends Equatable {
   List<Object?> get props => [
     themeMode,
     currencyCode,
+    languageCode,
     onboardingSeen,
     notificationsEnabled,
   ];
@@ -69,6 +76,9 @@ class SettingsController extends Notifier<AppSettingsState> {
     return AppSettingsState(
       themeMode: _themeFromString(prefs.getString(AppConfig.themeKey)),
       currencyCode: prefs.getString(AppConfig.currencyKey) ?? 'USD',
+      languageCode: AppLanguage.byCode(
+        prefs.getString(AppConfig.languageKey),
+      ).code,
       onboardingSeen: prefs.getBool(AppConfig.onboardingSeenKey) ?? false,
       notificationsEnabled:
           prefs.getBool(AppConfig.notificationsKey) ?? true,
@@ -97,6 +107,13 @@ class SettingsController extends Notifier<AppSettingsState> {
     _syncToServer(currency: normalized);
   }
 
+  Future<void> setLanguage(String code) async {
+    final normalized = AppLanguage.byCode(code).code;
+    await _prefs.setString(AppConfig.languageKey, normalized);
+    state = state.copyWith(languageCode: normalized);
+    _syncToServer(language: normalized);
+  }
+
   Future<void> setNotificationsEnabled(bool enabled) async {
     await _prefs.setBool(AppConfig.notificationsKey, enabled);
     state = state.copyWith(notificationsEnabled: enabled);
@@ -108,6 +125,7 @@ class SettingsController extends Notifier<AppSettingsState> {
   void _syncToServer({
     String? theme,
     String? currency,
+    String? language,
     bool? notificationsEnabled,
   }) {
     if (!ref.read(isAuthenticatedProvider)) return;
@@ -117,6 +135,7 @@ class SettingsController extends Notifier<AppSettingsState> {
           .sync(
             theme: theme,
             currency: currency,
+            language: language,
             notificationsEnabled: notificationsEnabled,
           )
           .catchError((Object _) {}),

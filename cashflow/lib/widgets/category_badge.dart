@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/theme/app_colors.dart';
 import '../core/utils/icon_utils.dart';
 
-/// Rounded tinted icon tile used for categories, accounts and list rows.
+/// Tinted squircle icon tile used for categories, accounts and list rows.
 class CategoryBadge extends StatelessWidget {
   const CategoryBadge({
     super.key,
@@ -29,12 +29,13 @@ class CategoryBadge extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: baseColor.withValues(alpha: 0.13),
-        borderRadius: BorderRadius.circular(size * 0.34),
+        color: baseColor.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(size * 0.30),
+        border: Border.all(color: baseColor.withValues(alpha: 0.16)),
       ),
       child: Icon(
         iconData ?? IconUtils.category(icon),
-        size: size * 0.48,
+        size: size * 0.46,
         color: baseColor,
       ),
     );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../models/enums.dart';
 import '../../models/transaction.dart';
 import '../../providers/finance_providers.dart';
 import '../../widgets/empty_state.dart';
@@ -9,9 +10,14 @@ import 'widgets/transaction_form.dart';
 
 /// Add transaction screen (`transactionId == null`) or edit screen.
 class TransactionFormScreen extends StatelessWidget {
-  const TransactionFormScreen({super.key, this.transactionId});
+  const TransactionFormScreen({
+    super.key,
+    this.transactionId,
+    this.initialType,
+  });
 
   final int? transactionId;
+  final TransactionType? initialType;
 
   void _leave(BuildContext context) {
     if (context.canPop()) {
@@ -28,7 +34,10 @@ class TransactionFormScreen extends StatelessWidget {
         appBar: AppBar(title: const Text('Add transaction')),
         body: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-          child: TransactionForm(onSaved: () => _leave(context)),
+          child: TransactionForm(
+            initialType: initialType,
+            onSaved: () => _leave(context),
+          ),
         ),
       );
     }

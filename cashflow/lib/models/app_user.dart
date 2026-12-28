@@ -14,6 +14,8 @@ class AppUser extends Equatable {
     this.phoneNumber,
     this.isActive = true,
     this.isVerified = false,
+    this.createdAt,
+    this.lastLogin,
   });
 
   final int userId;
@@ -25,6 +27,8 @@ class AppUser extends Equatable {
   final String? phoneNumber;
   final bool isActive;
   final bool isVerified;
+  final DateTime? createdAt;
+  final DateTime? lastLogin;
 
   String get displayName {
     final name = username?.trim();
@@ -49,6 +53,8 @@ class AppUser extends Equatable {
       phoneNumber: asStringOrNull(json['phone_number']),
       isActive: asBool(json['is_active'], fallback: true),
       isVerified: asBool(json['is_verified']),
+      createdAt: asDateTimeOrNull(json['created_at']),
+      lastLogin: asDateTimeOrNull(json['last_login']),
     );
   }
 
@@ -63,5 +69,7 @@ class AppUser extends Equatable {
     phoneNumber,
     isActive,
     isVerified,
+    createdAt,
+    lastLogin,
   ];
 }

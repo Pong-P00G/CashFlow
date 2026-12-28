@@ -57,6 +57,11 @@ async def list_users(
     return list(result.scalars().all())
 
 
+@router.get("/me", response_model=UserRead)
+async def get_me(current_user: CurrentUser) -> Any:
+    return current_user
+
+
 @router.get("/{user_id}", response_model=UserRead)
 async def get_user(
     user_id: int,
