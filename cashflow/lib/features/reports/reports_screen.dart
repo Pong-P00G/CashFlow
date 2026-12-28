@@ -13,7 +13,7 @@ import '../../widgets/charts/income_expense_bar_chart.dart';
 
 enum _BreakdownKind { expenses, income }
 
-/// Reports screen with month selector, monthly summary, category breakdown
+/// Insights screen with month selector, monthly summary, category breakdown
 /// donut and a six-month income/expense bar chart.
 class ReportsScreen extends ConsumerStatefulWidget {
   const ReportsScreen({super.key});
@@ -42,7 +42,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final isExpenses = _kind == _BreakdownKind.expenses;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Reports')),
+      appBar: AppBar(title: const Text('Insights')),
       body: SingleChildScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: EdgeInsets.fromLTRB(

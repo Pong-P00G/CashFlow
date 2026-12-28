@@ -1,13 +1,18 @@
-import 'package:material_ui/material_ui.dart';
-
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/icons/app_icons.dart';
+import '../../core/l10n/app_localizations.dart';
+import '../../core/motion/app_motion.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../providers/workspace_providers.dart';
 import '../transactions/add_transaction_sheet.dart';
 
-/// Bottom navigation shell with four tabs and a raised center add button.
+/// Bottom navigation shell: Home, Activity, +, Plan and Insights.
 class MainShell extends ConsumerWidget {
   const MainShell({super.key, required this.navigationShell});
 
@@ -46,16 +51,12 @@ class _NavItemData {
     required this.icon,
     required this.selectedIcon,
     required this.label,
-  }) : compactLabel = null;
+  });
 
   /// Asset name (without extension) resolved through [AppIcons].
   final String icon;
   final String selectedIcon;
   final String label;
-
-  /// Shorter label shown on narrow phones so it never scales below a
-  /// comfortable reading size.
-  final String? compactLabel;
 }
 
 List<_NavItemData> _items(AppLocalizations l10n) {
@@ -66,9 +67,9 @@ List<_NavItemData> _items(AppLocalizations l10n) {
       label: l10n.home,
     ),
     _NavItemData(
-      icon: 'reports',
-      selectedIcon: 'reports',
-      label: l10n.reports,
+      icon: 'transactions',
+      selectedIcon: 'transactions',
+      label: l10n.activity,
     ),
     _NavItemData(
       icon: 'plan',
@@ -76,11 +77,10 @@ List<_NavItemData> _items(AppLocalizations l10n) {
       label: l10n.plan,
     ),
     _NavItemData(
-      icon: 'transactions',
-      selectedIcon: 'transactions',
-      label: l10n.transactions,
+      icon: 'reports',
+      selectedIcon: 'reports',
+      label: l10n.insights,
     ),
-    compactLabel: 'Activity',
   ];
 }
 
@@ -109,9 +109,6 @@ class _FloatingBottomBar extends StatelessWidget {
           height: 76,
           child: LayoutBuilder(
             builder: (context, constraints) {
-              // Keep a readable label on compact phones by switching the long
-              // "Transactions" tab to its shorter label.
-              final compact = constraints.maxWidth < 330;
               return Stack(
                 alignment: Alignment.bottomCenter,
                 clipBehavior: Clip.none,
@@ -141,7 +138,6 @@ class _FloatingBottomBar extends StatelessWidget {
                             Expanded(
                               child: _NavButton(
                                 item: items[0],
-                                compact: compact,
                                 selected: currentIndex == 0,
                                 onTap: () => onSelected(0),
                               ),
@@ -149,7 +145,6 @@ class _FloatingBottomBar extends StatelessWidget {
                             Expanded(
                               child: _NavButton(
                                 item: items[1],
-                                compact: compact,
                                 selected: currentIndex == 1,
                                 onTap: () => onSelected(1),
                               ),
@@ -158,7 +153,6 @@ class _FloatingBottomBar extends StatelessWidget {
                             Expanded(
                               child: _NavButton(
                                 item: items[2],
-                                compact: compact,
                                 selected: currentIndex == 2,
                                 onTap: () => onSelected(2),
                               ),
@@ -166,7 +160,6 @@ class _FloatingBottomBar extends StatelessWidget {
                             Expanded(
                               child: _NavButton(
                                 item: items[3],
-                                compact: compact,
                                 selected: currentIndex == 3,
                                 onTap: () => onSelected(3),
                               ),
@@ -190,13 +183,11 @@ class _FloatingBottomBar extends StatelessWidget {
 class _NavButton extends StatefulWidget {
   const _NavButton({
     required this.item,
-    required this.compact,
     required this.selected,
     required this.onTap,
   });
 
   final _NavItemData item;
-  final bool compact;
   final bool selected;
   final VoidCallback onTap;
 
@@ -214,9 +205,7 @@ class _NavButtonState extends State<_NavButton> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final label = widget.compact
-        ? (widget.item.compactLabel ?? widget.item.label)
-        : widget.item.label;
+    final label = widget.item.label;
     final isSelected = widget.selected;
     final iconSize = 20.0;
     // Selected icon sits slightly larger; press pulls it back for tactile feedback.
@@ -237,21 +226,29 @@ class _NavButtonState extends State<_NavButton> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              AnimatedContainer(
-                duration: AppMotion.of(context, const Duration(milliseconds: 180)),
-                curve: Curves.easeOut,
-                width: 38,
-                height: 26,
-                decoration: BoxDecoration(
-                  color: isSelected ? scheme.primary : Colors.transparent,
-                  borderRadius: BorderRadius.circular(9),
-                ),
-                child: Icon(
-                  selected ? item.selectedIcon : item.icon,
-                  size: 20,
-                  color: selected
-                      ? scheme.primary
-                      : scheme.onSurfaceVariant.withValues(alpha: 0.9),
+              AnimatedScale(
+                scale: scale * pressedScale,
+                duration: AppMotion.of(context, AppMotion.fast),
+                curve: AppMotion.easeOut,
+                child: AnimatedContainer(
+                  duration: AppMotion.of(
+                    context,
+                    const Duration(milliseconds: 180),
+                  ),
+                  curve: Curves.easeOut,
+                  width: 38,
+                  height: 26,
+                  decoration: BoxDecoration(
+                    color: isSelected ? scheme.primary : Colors.transparent,
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  child: AppIcons.icon(
+                    isSelected ? widget.item.selectedIcon : widget.item.icon,
+                    size: iconSize,
+                    color: isSelected
+                        ? scheme.onPrimary
+                        : scheme.onSurfaceVariant.withValues(alpha: 0.9),
+                  ),
                 ),
               ),
               const SizedBox(height: 3),
@@ -311,34 +308,42 @@ class _CenterAddButtonState extends State<_CenterAddButton> {
     final scheme = Theme.of(context).colorScheme;
     return Tooltip(
       message: 'Add transaction',
-      child: Container(
-        width: 60,
-        height: 60,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: AppColors.primaryGradient,
-          border: Border.all(color: scheme.surface, width: 3),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.iris.withValues(alpha: 0.36),
-              blurRadius: 20,
-              offset: const Offset(0, 9),
-              spreadRadius: -6,
-            ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          shape: const CircleBorder(),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            customBorder: const CircleBorder(),
-            child: const Icon(
-              Icons.add_rounded,
-              color: Colors.white,
-              size: 30,
-              semanticLabel: 'Add transaction',
+      child: AnimatedScale(
+        scale: _pressed ? 0.92 : 1,
+        duration: AppMotion.of(context, AppMotion.fast),
+        curve: AppMotion.easeOut,
+        child: Container(
+          width: 60,
+          height: 60,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: AppColors.primaryGradient,
+            border: Border.all(color: scheme.surface, width: 3),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.iris.withValues(alpha: 0.36),
+                blurRadius: 20,
+                offset: const Offset(0, 9),
+                spreadRadius: -6,
+              ),
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            shape: const CircleBorder(),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: widget.onTap,
+              onTapDown: _onTapDown,
+              onTapUp: _onTapUp,
+              onTapCancel: () => setState(() => _pressed = false),
+              customBorder: const CircleBorder(),
+              child: const Icon(
+                Icons.add_rounded,
+                color: Colors.white,
+                size: 30,
+                semanticLabel: 'Add transaction',
+              ),
             ),
           ),
         ),
@@ -346,3 +351,4 @@ class _CenterAddButtonState extends State<_CenterAddButton> {
     );
   }
 }
+

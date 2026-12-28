@@ -21,6 +21,7 @@ class AppTextField extends StatelessWidget {
     this.onTap,
     this.inputFormatters,
     this.readOnly = false,
+    this.textCapitalization = TextCapitalization.none,
   });
 
   final TextEditingController controller;
@@ -39,6 +40,7 @@ class AppTextField extends StatelessWidget {
   final VoidCallback? onTap;
   final List<TextInputFormatter>? inputFormatters;
   final bool readOnly;
+  final TextCapitalization textCapitalization;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +68,7 @@ class AppTextField extends StatelessWidget {
           inputFormatters: inputFormatters,
           textInputAction: textInputAction,
           onFieldSubmitted: onFieldSubmitted,
+          textCapitalization: textCapitalization,
           style: theme.textTheme.bodyLarge,
           decoration: InputDecoration(
             hintText: hint,

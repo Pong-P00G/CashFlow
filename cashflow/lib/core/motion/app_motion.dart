@@ -37,17 +37,46 @@ class AppMotion {
   /// Elastic — good for playful micro-interactions.
   static const Curve elastic = Curves.elasticOut;
 
-  /// Returns [duration] (or [Duration.zero] when animations are disabled).
+  /// Returns [duration], or [Duration.zero] when animations are disabled by
+  /// the platform or the app-wide Reduce motion preference.
   static Duration of(BuildContext context, Duration duration) {
-    return MediaQuery.of(context).disableAnimations
-        ? Duration.zero
-        : duration;
+    final reduceMotion = MotionScope.maybeOf(context)?.reduceMotion ?? false;
+    if (reduceMotion || MediaQuery.of(context).disableAnimations) {
+      return Duration.zero;
+    }
+    return duration;
   }
 
   // ━━━━━━━━━━━━━━━━━━ Staggered list delays ━━━━━━━━━━━━━━━━━━
 
   /// Delay for the [index]-th item in a staggered entrance list.
-  static Duration stagger(int index, {Duration base = const Duration(milliseconds: 80)}) {
+  static Duration stagger(
+    int index, {
+    Duration base = const Duration(milliseconds: 80),
+  }) {
     return Duration(milliseconds: base.inMilliseconds * index);
+  }
+}
+
+/// Provides the user's Reduce motion preference to the widget tree.
+///
+/// Placed above the navigator by `MaterialApp.builder` so every screen and
+/// route transition can collapse motion through [AppMotion.of].
+class MotionScope extends InheritedWidget {
+  const MotionScope({
+    super.key,
+    required this.reduceMotion,
+    required super.child,
+  });
+
+  final bool reduceMotion;
+
+  static MotionScope? maybeOf(BuildContext context) {
+    return context.dependOnInheritedWidgetOfExactType<MotionScope>();
+  }
+
+  @override
+  bool updateShouldNotify(MotionScope oldWidget) {
+    return reduceMotion != oldWidget.reduceMotion;
   }
 }

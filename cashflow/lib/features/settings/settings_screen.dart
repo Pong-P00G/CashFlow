@@ -1,7 +1,8 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../core/icons/app_icons.dart';
 import '../../core/l10n/app_localizations.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
@@ -11,7 +12,8 @@ import '../../widgets/app_card.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/sign_out_dialog.dart';
 
-/// Settings screen: profile summary, appearance, currency and account actions.
+/// Settings screen: profile summary, appearance, currency, management and
+/// account actions.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -42,20 +44,7 @@ class SettingsScreen extends ConsumerWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: l10n.back,
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/home');
-            }
-          },
-        ),
-        title: Text(l10n.settings),
-      ),
+      appBar: AppBar(title: Text(l10n.settings)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 36),
         children: [
@@ -128,10 +117,11 @@ class SettingsScreen extends ConsumerWidget {
                     color: Colors.white.withValues(alpha: 0.14),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
-                    Icons.chevron_right_rounded,
-                    color: Colors.white,
-                    size: 21,
+                  child: Center(
+                    child: AppIcons.chevronRight(
+                      size: 18,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ],
@@ -146,8 +136,7 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: [
                 _SettingsTile(
-                  icon: Icons.palette_rounded,
-                  iconColor: AppColors.iris,
+                  icon: AppIcons.palette(size: 20, color: AppColors.iris),
                   iconBackground: scheme.primarySoft,
                   title: l10n.appearance,
                   subtitle: _themeLabel(settings.themeMode, l10n),
@@ -155,8 +144,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 _SettingsDivider(color: scheme.outlineVariant),
                 _SettingsTile(
-                  icon: Icons.language_rounded,
-                  iconColor: AppColors.royal,
+                  icon: AppIcons.language(size: 20, color: scheme.onSurface),
                   iconBackground: scheme.primarySoft,
                   title: l10n.language,
                   subtitle: settings.language.nativeName,
@@ -164,18 +152,16 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 _SettingsDivider(color: scheme.outlineVariant),
                 _SettingsTile(
-                  icon: Icons.payments_rounded,
-                  iconColor: scheme.positive,
+                  icon: AppIcons.wallet(size: 20, color: scheme.positive),
                   iconBackground: scheme.positiveSoft,
                   title: l10n.currency,
                   subtitle:
                       '${settings.currencyCode} · ${settings.currency.name}',
-                  onTap: () => context.push('/settings/theme'),
+                  onTap: () => context.push('/settings/currency'),
                 ),
                 _SettingsDivider(color: scheme.outlineVariant),
                 _SettingsTile(
-                  icon: Icons.notifications_rounded,
-                  iconColor: AppColors.amber,
+                  icon: AppIcons.bell(size: 20, color: AppColors.amber),
                   iconBackground: scheme.warningSoft,
                   title: l10n.notifications,
                   subtitle: l10n.notificationsHint,
@@ -193,6 +179,40 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 24),
+          _SectionLabel(l10n.manage),
+          const SizedBox(height: 8),
+          AppCard(
+            borderRadius: BorderRadius.circular(24),
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                _SettingsTile(
+                  icon: AppIcons.account(size: 20, color: scheme.info),
+                  iconBackground: scheme.infoSoft,
+                  title: l10n.accounts,
+                  subtitle: l10n.manageAccounts,
+                  onTap: () => context.push('/accounts'),
+                ),
+                _SettingsDivider(color: scheme.outlineVariant),
+                _SettingsTile(
+                  icon: AppIcons.category(size: 20, color: scheme.accent),
+                  iconBackground: scheme.accentSoft,
+                  title: l10n.categories,
+                  subtitle: l10n.categoriesHint,
+                  onTap: () => context.push('/categories'),
+                ),
+                _SettingsDivider(color: scheme.outlineVariant),
+                _SettingsTile(
+                  icon: AppIcons.plan(size: 20, color: scheme.positive),
+                  iconBackground: scheme.positiveSoft,
+                  title: l10n.budgetsAndGoals,
+                  subtitle: l10n.budgetsAndGoalsHint,
+                  onTap: () => context.go('/budgets'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
           _SectionLabel(l10n.account),
           const SizedBox(height: 8),
           AppCard(
@@ -201,8 +221,7 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: [
                 _SettingsTile(
-                  icon: Icons.person_rounded,
-                  iconColor: AppColors.sky,
+                  icon: AppIcons.profile(size: 20, color: scheme.info),
                   iconBackground: scheme.infoSoft,
                   title: l10n.profile,
                   subtitle: l10n.nameAndPhone,
@@ -210,8 +229,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 _SettingsDivider(color: scheme.outlineVariant),
                 _SettingsTile(
-                  icon: Icons.delete_outline_rounded,
-                  iconColor: scheme.negative,
+                  icon: AppIcons.delete(size: 20, color: scheme.negative),
                   iconBackground: scheme.negativeSoft,
                   title: l10n.deleteAccount,
                   subtitle: l10n.removeData,
@@ -220,8 +238,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 _SettingsDivider(color: scheme.outlineVariant),
                 _SettingsTile(
-                  icon: Icons.logout_rounded,
-                  iconColor: AppColors.coral,
+                  icon: AppIcons.logout(size: 20, color: scheme.negative),
                   iconBackground: scheme.negativeSoft,
                   title: l10n.signOut,
                   subtitle: l10n.signOutDevice,
@@ -281,7 +298,6 @@ class _SectionLabel extends StatelessWidget {
 class _SettingsTile extends StatelessWidget {
   const _SettingsTile({
     required this.icon,
-    required this.iconColor,
     required this.iconBackground,
     required this.title,
     required this.subtitle,
@@ -290,8 +306,7 @@ class _SettingsTile extends StatelessWidget {
     this.trailing,
   });
 
-  final IconData icon;
-  final Color iconColor;
+  final Widget icon;
   final Color iconBackground;
   final String title;
   final String subtitle;
@@ -315,11 +330,12 @@ class _SettingsTile extends StatelessWidget {
               Container(
                 width: 40,
                 height: 40,
+                alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: iconBackground,
                   borderRadius: BorderRadius.circular(13),
                 ),
-                child: Icon(icon, color: iconColor, size: 20),
+                child: icon,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -349,10 +365,9 @@ class _SettingsTile extends StatelessWidget {
               ),
               const SizedBox(width: 8),
               trailing ??
-                  Icon(
-                    Icons.chevron_right_rounded,
+                  AppIcons.chevronRight(
+                    size: 18,
                     color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
-                    size: 21,
                   ),
             ],
           ),

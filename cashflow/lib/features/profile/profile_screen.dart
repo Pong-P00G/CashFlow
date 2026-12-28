@@ -159,11 +159,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           IconButton(
             tooltip: l10n.settings,
             icon: const Icon(Icons.settings_outlined),
-<<<<<<< HEAD
             onPressed: () => context.push('/settings'),
-=======
-            onPressed: () => context.pushReplacement('/settings'),
->>>>>>> a270cc7d8ae13510fe6c7c0f06aabdc3d110842f
           ),
         ],
       ),
@@ -206,63 +202,56 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
           _fillControllers(user);
 
-          return SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _ProfileHeader(user: user),
-                const SizedBox(height: AppSpacing.xxl),
-                const _SectionTitle('Overview'),
-                const SizedBox(height: AppSpacing.sm),
-                const _OverviewGrid(),
-                const SizedBox(height: AppSpacing.xxl),
-                const _SectionTitle('Account details'),
-                const SizedBox(height: AppSpacing.sm),
-                _AccountDetails(user: user),
-                const SizedBox(height: AppSpacing.xxl),
-                const _SectionTitle('Edit profile'),
-                const SizedBox(height: AppSpacing.sm),
-                TextFormField(
-                  controller: _nameController,
-                  decoration: const InputDecoration(labelText: 'Name'),
-                  textInputAction: TextInputAction.next,
-                ),
-                const SizedBox(height: AppSpacing.md),
-                TextFormField(
-                  controller: _phoneController,
-                  decoration: const InputDecoration(labelText: 'Phone'),
-                  keyboardType: TextInputType.phone,
-                  textInputAction: TextInputAction.done,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                PrimaryButton(
-                  label: 'Save profile',
-                  loading: _saving,
-                  onPressed: () => _save(user.userId),
-                ),
-                const SizedBox(height: AppSpacing.xxl),
-                const _SectionTitle('Preferences'),
-                const SizedBox(height: AppSpacing.sm),
-                const _PreferencesCard(),
-                const SizedBox(height: AppSpacing.xxl),
-                const _SectionTitle('Shortcuts'),
-                const SizedBox(height: AppSpacing.sm),
-                const _ShortcutsCard(),
-                const SizedBox(height: AppSpacing.xxl),
-                OutlinedButton.icon(
-                  onPressed: _signOut,
-                  icon: const Icon(Icons.logout_rounded),
-                  label: const Text('Sign out'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: scheme.error,
-                    side: BorderSide(
-                      color: scheme.error.withValues(alpha: 0.4),
-                    ),
-                    minimumSize: const Size.fromHeight(48),
+          return RefreshIndicator(
+            onRefresh: _refresh,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _ProfileHeader(user: user),
+                  const SizedBox(height: AppSpacing.xxl),
+                  const _SectionTitle('Overview'),
+                  const SizedBox(height: AppSpacing.sm),
+                  const _OverviewGrid(),
+                  const SizedBox(height: AppSpacing.xxl),
+                  const _SectionTitle('Account details'),
+                  const SizedBox(height: AppSpacing.sm),
+                  _AccountDetails(user: user),
+                  const SizedBox(height: AppSpacing.xxl),
+                  const _SectionTitle('Edit profile'),
+                  const SizedBox(height: AppSpacing.sm),
+                  _EditProfileCard(
+                    nameController: _nameController,
+                    phoneController: _phoneController,
+                    hasChanges: _hasChanges,
+                    saving: _saving,
+                    onSave: () => _save(user.userId),
                   ),
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.xxl),
+                  const _SectionTitle('Preferences'),
+                  const SizedBox(height: AppSpacing.sm),
+                  const _PreferencesCard(),
+                  const SizedBox(height: AppSpacing.xxl),
+                  const _SectionTitle('Shortcuts'),
+                  const SizedBox(height: AppSpacing.sm),
+                  const _ShortcutsCard(),
+                  const SizedBox(height: AppSpacing.xxl),
+                  OutlinedButton.icon(
+                    onPressed: _signOut,
+                    icon: const Icon(Icons.logout_rounded),
+                    label: const Text('Sign out'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: scheme.error,
+                      side: BorderSide(
+                        color: scheme.error.withValues(alpha: 0.4),
+                      ),
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                  ),
+                ],
+              ),
             ),
           );
         },
@@ -279,7 +268,7 @@ class _ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
+    final scheme = theme.colorScheme;
     final initials = Formatters.initials(
       user.displayName,
       fallback: user.email,
@@ -821,7 +810,7 @@ class _PreferencesCard extends ConsumerWidget {
             icon: Icons.payments_outlined,
             title: l10n.currency,
             subtitle: '${currency.code} · ${currency.name}',
-            onTap: () => context.push('/settings/theme'),
+            onTap: () => context.push('/settings/currency'),
           ),
           const Divider(height: 1),
           _LinkTile(

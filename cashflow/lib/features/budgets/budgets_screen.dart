@@ -2,13 +2,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/icons/app_icons.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/budget.dart';
 import '../../models/enums.dart';
 import '../../models/savings_goal.dart';
+import '../../models/workspace.dart';
 import '../../providers/finance_providers.dart';
+import '../../providers/settings_providers.dart';
+import '../../providers/upcoming_providers.dart';
 import '../../widgets/app_card.dart';
 import '../../widgets/app_snackbar.dart';
 import '../../widgets/async_value_view.dart';
@@ -25,6 +29,8 @@ class BudgetsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final budgetsState = ref.watch(budgetsControllerProvider);
     final goalsState = ref.watch(goalsControllerProvider);
+    final billsState = ref.watch(billsControllerProvider);
+    final recurringState = ref.watch(recurringControllerProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('My Plan')),
@@ -39,6 +45,8 @@ class BudgetsScreen extends ConsumerWidget {
               await Future.wait([
                 ref.read(budgetsControllerProvider.notifier).refresh(),
                 ref.read(goalsControllerProvider.notifier).refresh(),
+                ref.read(billsControllerProvider.notifier).refresh(),
+                ref.read(recurringControllerProvider.notifier).refresh(),
               ]);
             },
             child: ListView(
@@ -53,6 +61,18 @@ class BudgetsScreen extends ConsumerWidget {
                 _PlanHero(
                   goals: goals,
                   onCreateGoal: () => context.push('/goals/create'),
+                ),
+                const SizedBox(height: 24),
+                SectionHeader(
+                  title: 'Upcoming bills',
+                  actionLabel: 'Manage',
+                  onAction: () => context.push('/upcoming'),
+                ),
+                const SizedBox(height: 10),
+                _UpcomingPlanPreview(
+                  billsState: billsState,
+                  recurringState: recurringState,
+                  onOpen: () => context.push('/upcoming'),
                 ),
                 const SizedBox(height: 24),
                 SectionHeader(
@@ -878,5 +898,262 @@ class _EmptyPlanCard extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class _UpcomingPlanPreview extends ConsumerWidget {
+  const _UpcomingPlanPreview({
+    required this.billsState,
+    required this.recurringState,
+    required this.onOpen,
+  });
+
+  final AsyncValue<List<BillRecord>> billsState;
+  final AsyncValue<List<RecurringTransactionRecord>> recurringState;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final currency = ref.watch(settingsControllerProvider).currencyCode;
+
+    if (billsState.isLoading && recurringState.isLoading) {
+      return AppCard(
+        borderRadius: BorderRadius.circular(24),
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            const SizedBox(
+              width: 18,
+              height: 18,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              'Loading upcoming bills…',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final bills = (billsState.value ?? const <BillRecord>[])
+        .where((bill) => bill.status == 'active')
+        .toList()
+      ..sort((a, b) => a.nextDueDate.compareTo(b.nextDueDate));
+    final recurring = recurringState.value ?? const <RecurringTransactionRecord>[];
+
+    if (bills.isEmpty && recurring.isEmpty) {
+      final hasError = billsState.hasError || recurringState.hasError;
+      return AppCard(
+        borderRadius: BorderRadius.circular(24),
+        padding: const EdgeInsets.all(16),
+        onTap: onOpen,
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: scheme.primarySoft,
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: Center(
+                child: AppIcons.calendar(size: 21, color: scheme.secondary),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    hasError ? 'Upcoming unavailable' : 'No bills scheduled',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    hasError
+                        ? 'Open Upcoming & Recurring to retry.'
+                        : 'Add rent, utilities or subscriptions to plan ahead.',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            AppIcons.chevronRight(size: 18, color: scheme.onSurfaceVariant),
+          ],
+        ),
+      );
+    }
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final upcoming = bills.take(3).toList();
+    final dueSoon = bills.where((bill) {
+      final due = DateTime(
+        bill.nextDueDate.year,
+        bill.nextDueDate.month,
+        bill.nextDueDate.day,
+      );
+      return due.difference(today).inDays <= 30;
+    }).fold<double>(0, (sum, bill) => sum + bill.expectedAmount);
+
+    return AppCard(
+      borderRadius: BorderRadius.circular(24),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+      onTap: onOpen,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Due in the next 30 days',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        Formatters.money(dueSoon, currency: currency),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          fontFeatures: AppTypography.tabularFigures,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (recurring.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 5,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.accentSoft,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    '${recurring.length} recurring',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: scheme.secondary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          if (upcoming.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            for (var i = 0; i < upcoming.length; i++) ...[
+              if (i > 0) const Divider(height: 1),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 9),
+                child: Row(
+                  children: [
+                    AppIcons.bill(
+                      size: 18,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            upcoming[i].name,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            _previewDueLabel(upcoming[i].nextDueDate),
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      Formatters.money(
+                        upcoming[i].expectedAmount,
+                        currency: upcoming[i].currencyCode,
+                      ),
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: AppTypography.tabularFigures,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+          const SizedBox(height: 2),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text(
+                'Open plan',
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: scheme.secondary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(width: 2),
+              Icon(
+                Icons.arrow_forward_rounded,
+                size: 14,
+                color: scheme.secondary,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  static String _previewDueLabel(DateTime rawDate) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final due = DateTime(rawDate.year, rawDate.month, rawDate.day);
+    final days = due.difference(today).inDays;
+    if (days < 0) {
+      final overdue = -days;
+      return overdue == 1 ? 'Overdue by 1 day' : 'Overdue by $overdue days';
+    }
+    if (days == 0) return 'Due today';
+    if (days == 1) return 'Due tomorrow';
+    return 'Due in $days days · ${Formatters.date(due)}';
   }
 }

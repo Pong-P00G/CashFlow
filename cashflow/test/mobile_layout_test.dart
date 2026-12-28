@@ -400,6 +400,11 @@ void main() {
     await _pumpScreen(tester, const SettingsScreen());
     expect(find.text('PREFERENCES'), findsOneWidget);
     await _pumpScreen(tester, const SettingsScreen(), size: compact);
+    await tester.scrollUntilVisible(
+      find.text('Sign out'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Sign out'), findsOneWidget);
   });
 
