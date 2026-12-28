@@ -175,11 +175,11 @@ class AppLocalizations {
   String get notificationsOff => _pick('Off', 'បិទ');
   String get notificationsTurnedOn => _pick(
     'Notifications turned on',
-    'បានបើកការជូនដំណឹង',
+    'បើកការជូនដំណឹង',
   );
   String get notificationsTurnedOff => _pick(
     'Notifications turned off',
-    'បានបិទការជូនដំណឹង',
+    'បិទការជូនដំណឹង',
   );
 
   // Language screen
