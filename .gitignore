@@ -35,3 +35,6 @@ Thumbs.db
 *.iml
 *.swp
 *.log
+
+# Agent loop (local)
+.agent-loop/
