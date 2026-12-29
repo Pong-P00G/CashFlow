@@ -63,17 +63,14 @@ class AppLocalizations {
   String get currency => _pick('Currency', 'រូបិយប័ណ្ណ');
   String get account => _pick('Account', 'គណនី');
   String get profile => _pick('Profile', 'ប្រវត្តិរូប');
-  String get nameAndPhone => _pick('Name and phone number', 'ឈ្មោះ និងលេខទូរសព្ទ');
+  String get nameAndPhone =>
+      _pick('Name and phone number', 'ឈ្មោះ និងលេខទូរសព្ទ');
   String get deleteAccount => _pick('Delete account', 'លុបគណនី');
-  String get removeData => _pick(
-    'Permanently remove your data',
-    'លុបទិន្នន័យរបស់អ្នកជាអចិន្ត្រៃយ៍',
-  );
+  String get removeData =>
+      _pick('Permanently remove your data', 'លុបទិន្នន័យរបស់អ្នកជាអចិន្ត្រៃយ៍');
   String get signOut => _pick('Sign out', 'ចាកចេញ');
-  String get signOutDevice => _pick(
-    'Sign out on this device',
-    'ចាកចេញពីឧបករណ៍នេះ',
-  );
+  String get signOutDevice =>
+      _pick('Sign out on this device', 'ចាកចេញពីឧបករណ៍នេះ');
   String get footer => _pick(
     'CashFlow · Your money, clearly tracked',
     'CashFlow · តាមដានប្រាក់របស់អ្នកយ៉ាងច្បាស់លាស់',
@@ -82,10 +79,8 @@ class AppLocalizations {
   String get lightMode => _pick('Light mode', 'របៀបភ្លឺ');
   String get systemDefault => _pick('System default', 'តាមប្រព័ន្ធលំនាំដើម');
   String get notifications => _pick('Notifications', 'ការជូនដំណឹង');
-  String get notificationsHint => _pick(
-    'Bill and budget reminders',
-    'ការរំលឹកវិក្កយបត្រ និងថវិកា',
-  );
+  String get notificationsHint =>
+      _pick('Bill and budget reminders', 'ការរំលឹកវិក្កយបត្រ និងថវិកា');
   String get signOutConfirmTitle => _pick('Sign out?', 'ចាកចេញ?');
   String get signOutConfirmMessage => _pick(
     'You will need to sign in again on this device.',
@@ -94,10 +89,8 @@ class AppLocalizations {
   String get cancel => _pick('Cancel', 'បោះបង់');
 
   // Theme and currency screen
-  String get themeAndCurrency => _pick(
-    'Theme & Currency',
-    'រូបរាង និងរូបិយប័ណ្ណ',
-  );
+  String get themeAndCurrency =>
+      _pick('Theme & Currency', 'រូបរាង និងរូបិយប័ណ្ណ');
   String get themeMode => _pick('Theme mode', 'របៀបរូបរាង');
   String get light => _pick('Light', 'ភ្លឺ');
   String get dark => _pick('Dark', 'ងងឹត');
@@ -132,10 +125,8 @@ class AppLocalizations {
     'Could not save the profile. Try again.',
     'មិនអាចរក្សាទុកប្រវត្តិរូបបានទេ។ សូមព្យាយាមម្ដងទៀត។',
   );
-  String get somethingWentWrong => _pick(
-    'Something went wrong.',
-    'មានបញ្ហាកើតឡើង។',
-  );
+  String get somethingWentWrong =>
+      _pick('Something went wrong.', 'មានបញ្ហាកើតឡើង។');
   String get notSignedIn => _pick('Not signed in', 'មិនបានចូលគណនី');
   String get retry => _pick('Try again', 'ព្យាយាមម្ដងទៀត');
   String get verified => _pick('Verified', 'បានផ្ទៀងផ្ទាត់');
@@ -154,10 +145,8 @@ class AppLocalizations {
   String get savingsGoals => _pick('Savings goals', 'គោលដៅសន្សំ');
   String get memberSince => _pick('Member since', 'សមាជិកតាំងពី');
   String get lastSignIn => _pick('Last sign-in', 'ចូលគណនីចុងក្រោយ');
-  String get profileCompletion => _pick(
-    'Profile completion',
-    'ភាពពេញលេញនៃប្រវត្តិរូប',
-  );
+  String get profileCompletion =>
+      _pick('Profile completion', 'ភាពពេញលេញនៃប្រវត្តិរូប');
   String get profileCompletionHint => _pick(
     'Add your name and phone number to complete your profile.',
     'បន្ថែមឈ្មោះ និងលេខទូរសព្ទ ដើម្បីបញ្ចប់ប្រវត្តិរូបរបស់អ្នក។',
@@ -190,20 +179,14 @@ class AppLocalizations {
   );
   String get notificationsOn => _pick('On', 'បើក');
   String get notificationsOff => _pick('Off', 'បិទ');
-  String get notificationsTurnedOn => _pick(
-    'Notifications turned on',
-    'បើកការជូនដំណឹង',
-  );
-  String get notificationsTurnedOff => _pick(
-    'Notifications turned off',
-    'បិទការជូនដំណឹង',
-  );
+  String get notificationsTurnedOn =>
+      _pick('Notifications turned on', 'បើកការជូនដំណឹង');
+  String get notificationsTurnedOff =>
+      _pick('Notifications turned off', 'បិទការជូនដំណឹង');
 
   // Language screen
-  String get chooseLanguage => _pick(
-    'Choose your language',
-    'ជ្រើសរើសភាសារបស់អ្នក',
-  );
+  String get chooseLanguage =>
+      _pick('Choose your language', 'ជ្រើសរើសភាសារបស់អ្នក');
   String get languageHint => _pick(
     'The app will use this language right away.',
     'កម្មវិធីនឹងប្រើភាសានេះភ្លាមៗ។',
@@ -215,6 +198,7 @@ class AppLocalizations {
   String get insights => _pick('Insights', 'ការវិភាគ');
   String get reports => _pick('Reports', 'របាយការណ៍');
   String get plan => _pick('Plan', 'ផែនការ');
+  String get investments => _pick('Investments', 'ការវិនិយោគ');
   String get transactions => _pick('Transactions', 'ប្រតិបត្តិការ');
   String get addTransaction => _pick('Add transaction', 'បន្ថែមប្រតិបត្តិការ');
 }

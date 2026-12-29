@@ -11,7 +11,7 @@ class AppIcons {
   AppIcons._();
 
   /// Default icon size used across the app.
-  static const double defaultSize = 24;
+  static const double defaultSize = 20;
 
   static const _prefix = 'assets/icons/';
 
@@ -64,6 +64,10 @@ class AppIcons {
     'transfer': 'transfer',
     'coffee': 'coffee',
     'work': 'work',
+    'investment': 'investment',
+    'crypto': 'crypto',
+    'debt': 'debt',
+    'subscription': 'subscription',
     'other': 'category',
   };
 
@@ -81,16 +85,13 @@ class AppIcons {
 
   // ━━━━━━━━━━━━━━━━━━ Brand ━━━━━━━━━━━━━━━━━━
 
-  static Widget wallet({
-    double? size,
-    Color? color,
-    String? semanticLabel,
-  }) => icon(
-    'wallet',
-    size: size,
-    color: color,
-    semanticLabel: semanticLabel ?? 'CashFlow',
-  );
+  static Widget wallet({double? size, Color? color, String? semanticLabel}) =>
+      icon(
+        'wallet',
+        size: size,
+        color: color,
+        semanticLabel: semanticLabel ?? 'CashFlow',
+      );
 
   // ━━━━━━━━━━━━━━━━━━ Navigation ━━━━━━━━━━━━━━━━━━
 
@@ -139,11 +140,34 @@ class AppIcons {
   static Widget trendUp({double? size, Color? color}) =>
       icon('trendUp', size: size, color: color, semanticLabel: 'Trending up');
 
-  static Widget trendDown({double? size, Color? color}) =>
-      icon('trendDown', size: size, color: color, semanticLabel: 'Trending down');
+  static Widget trendDown({double? size, Color? color}) => icon(
+    'trendDown',
+    size: size,
+    color: color,
+    semanticLabel: 'Trending down',
+  );
 
   static Widget calendar({double? size, Color? color}) =>
       icon('calendar', size: size, color: color, semanticLabel: 'Calendar');
+
+  static Widget investment({double? size, Color? color}) =>
+      icon('investment', size: size, color: color, semanticLabel: 'Investment');
+
+  static Widget crypto({double? size, Color? color}) =>
+      icon('crypto', size: size, color: color, semanticLabel: 'Cryptocurrency');
+
+  static Widget debt({double? size, Color? color}) =>
+      icon('debt', size: size, color: color, semanticLabel: 'Debt / loan');
+
+  static Widget subscription({double? size, Color? color}) => icon(
+    'subscription',
+    size: size,
+    color: color,
+    semanticLabel: 'Subscription',
+  );
+
+  static Widget netWorth({double? size, Color? color}) =>
+      icon('netWorth', size: size, color: color, semanticLabel: 'Net worth');
 
   // ━━━━━━━━━━━━━━━━━━ Data ━━━━━━━━━━━━━━━━━━━
 

@@ -35,8 +35,7 @@ class AppConfig {
   /// server client ID for Google Sign-In; override with `--dart-define`.
   static const googleServerClientId = String.fromEnvironment(
     'GOOGLE_SERVER_CLIENT_ID',
-    defaultValue:
-        '31608626255-1ch2iajme2jo6rnhbcikefosr1t8psd2.apps.googleusercontent.com',
+    defaultValue: '31608626255-1ch2iajme2jo6rnhbcikefosr1t8psd2.apps.googleusercontent.com',
   );
 
   static const onboardingSeenKey = 'onboarding_seen';
@@ -45,4 +44,5 @@ class AppConfig {
   static const languageKey = 'language_code';
   static const notificationsKey = 'notifications_enabled';
   static const reduceMotionKey = 'reduce_motion';
+  static const investmentsKey = 'investments';
 }

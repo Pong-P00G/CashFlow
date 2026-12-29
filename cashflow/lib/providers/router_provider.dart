@@ -12,6 +12,8 @@ import '../features/budgets/create_budget_screen.dart';
 import '../features/categories/categories_screen.dart';
 import '../features/goals/create_goal_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/investment/investment_form.dart';
+import '../features/investment/investments_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
 import '../features/plan/upcoming_screen.dart';
 import '../features/profile/profile_screen.dart';
@@ -48,10 +50,7 @@ Page<dynamic> _buildTransitionPage(
           end: Offset.zero,
         ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut)),
         child: FadeTransition(
-          opacity: CurvedAnimation(
-            parent: animation,
-            curve: Curves.easeOut,
-          ),
+          opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
           child: child,
         ),
       );
@@ -131,7 +130,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ForgotPasswordScreen(),
       ),
 
-      // Bottom navigation shell: Home, Activity, +, Plan, Insights.
+      // Bottom navigation shell. Branches: 0 Home, 1 Activity, 2 Plan
+      // (reachable via Settings/Profile), 3 Insights, 4 Investments.
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return MainShell(navigationShell: navigationShell);
@@ -166,6 +166,14 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/reports',
                 builder: (context, state) => const ReportsScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/investments',
+                builder: (context, state) => const InvestmentsScreen(),
               ),
             ],
           ),
@@ -254,6 +262,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/settings/delete',
         pageBuilder: (context, state) =>
             _buildTransitionPage(context, state, const DeleteAccountScreen()),
+      ),
+      GoRoute(
+        path: '/investments/add',
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(context, state, const InvestmentFormScreen()),
       ),
       GoRoute(
         path: '/transactions/add',

@@ -118,10 +118,7 @@ class SettingsScreen extends ConsumerWidget {
                     shape: BoxShape.circle,
                   ),
                   child: Center(
-                    child: AppIcons.chevronRight(
-                      size: 18,
-                      color: Colors.white,
-                    ),
+                    child: AppIcons.chevronRight(size: 16, color: Colors.white),
                   ),
                 ),
               ],
@@ -136,7 +133,7 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: [
                 _SettingsTile(
-                  icon: AppIcons.palette(size: 20, color: AppColors.iris),
+                  icon: AppIcons.palette(size: 18, color: AppColors.iris),
                   iconBackground: scheme.primarySoft,
                   title: l10n.appearance,
                   subtitle: _themeLabel(settings.themeMode, l10n),
@@ -144,7 +141,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 _SettingsDivider(color: scheme.outlineVariant),
                 _SettingsTile(
-                  icon: AppIcons.language(size: 20, color: scheme.onSurface),
+                  icon: AppIcons.language(size: 18, color: scheme.onSurface),
                   iconBackground: scheme.primarySoft,
                   title: l10n.language,
                   subtitle: settings.language.nativeName,
@@ -152,7 +149,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 _SettingsDivider(color: scheme.outlineVariant),
                 _SettingsTile(
-                  icon: AppIcons.wallet(size: 20, color: scheme.positive),
+                  icon: AppIcons.wallet(size: 18, color: scheme.positive),
                   iconBackground: scheme.positiveSoft,
                   title: l10n.currency,
                   subtitle:
@@ -161,7 +158,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 _SettingsDivider(color: scheme.outlineVariant),
                 _SettingsTile(
-                  icon: AppIcons.bell(size: 20, color: AppColors.amber),
+                  icon: AppIcons.bell(size: 18, color: AppColors.amber),
                   iconBackground: scheme.warningSoft,
                   title: l10n.notifications,
                   subtitle: l10n.notificationsHint,
@@ -187,7 +184,7 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: [
                 _SettingsTile(
-                  icon: AppIcons.account(size: 20, color: scheme.info),
+                  icon: AppIcons.account(size: 18, color: scheme.info),
                   iconBackground: scheme.infoSoft,
                   title: l10n.accounts,
                   subtitle: l10n.manageAccounts,
@@ -195,7 +192,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 _SettingsDivider(color: scheme.outlineVariant),
                 _SettingsTile(
-                  icon: AppIcons.category(size: 20, color: scheme.accent),
+                  icon: AppIcons.category(size: 18, color: scheme.accent),
                   iconBackground: scheme.accentSoft,
                   title: l10n.categories,
                   subtitle: l10n.categoriesHint,
@@ -203,7 +200,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 _SettingsDivider(color: scheme.outlineVariant),
                 _SettingsTile(
-                  icon: AppIcons.plan(size: 20, color: scheme.positive),
+                  icon: AppIcons.plan(size: 18, color: scheme.positive),
                   iconBackground: scheme.positiveSoft,
                   title: l10n.budgetsAndGoals,
                   subtitle: l10n.budgetsAndGoalsHint,
@@ -221,7 +218,7 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: [
                 _SettingsTile(
-                  icon: AppIcons.profile(size: 20, color: scheme.info),
+                  icon: AppIcons.profile(size: 18, color: scheme.info),
                   iconBackground: scheme.infoSoft,
                   title: l10n.profile,
                   subtitle: l10n.nameAndPhone,
@@ -229,7 +226,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 _SettingsDivider(color: scheme.outlineVariant),
                 _SettingsTile(
-                  icon: AppIcons.delete(size: 20, color: scheme.negative),
+                  icon: AppIcons.delete(size: 18, color: scheme.negative),
                   iconBackground: scheme.negativeSoft,
                   title: l10n.deleteAccount,
                   subtitle: l10n.removeData,
@@ -238,7 +235,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 _SettingsDivider(color: scheme.outlineVariant),
                 _SettingsTile(
-                  icon: AppIcons.logout(size: 20, color: scheme.negative),
+                  icon: AppIcons.logout(size: 18, color: scheme.negative),
                   iconBackground: scheme.negativeSoft,
                   title: l10n.signOut,
                   subtitle: l10n.signOutDevice,
@@ -366,7 +363,7 @@ class _SettingsTile extends StatelessWidget {
               const SizedBox(width: 8),
               trailing ??
                   AppIcons.chevronRight(
-                    size: 18,
+                    size: 16,
                     color: scheme.onSurfaceVariant.withValues(alpha: 0.7),
                   ),
             ],
