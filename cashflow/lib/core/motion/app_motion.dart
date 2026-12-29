@@ -12,16 +12,16 @@ class AppMotion {
   // ━━━━━━━━━━━━━━━━━━━ Durations ━━━━━━━━━━━━━━━━━━━
 
   /// Micro-interaction (button press, toggle, ripple).
-  static const Duration fast = Duration(milliseconds: 120);
+  static const Duration fast = Duration(milliseconds: 90);
 
   /// Standard state change (show/hide, expand/collapse).
-  static const Duration normal = Duration(milliseconds: 260);
+  static const Duration normal = Duration(milliseconds: 200);
 
   /// Entrance / page transitions and larger motions.
-  static const Duration slow = Duration(milliseconds: 420);
+  static const Duration slow = Duration(milliseconds: 320);
 
   /// Gentle looping ambience (breathing glow, floating illustration).
-  static const Duration gentle = Duration(milliseconds: 1600);
+  static const Duration gentle = Duration(milliseconds: 1400);
 
   // ━━━━━━━━━━━━━━━━━━━ Easing ━━━━━━━━━━━━━━━━━━━
 
@@ -52,7 +52,7 @@ class AppMotion {
   /// Delay for the [index]-th item in a staggered entrance list.
   static Duration stagger(
     int index, {
-    Duration base = const Duration(milliseconds: 80),
+    Duration base = const Duration(milliseconds: 60),
   }) {
     return Duration(milliseconds: base.inMilliseconds * index);
   }

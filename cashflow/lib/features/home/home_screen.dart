@@ -170,33 +170,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               Expanded(
                                 child: _QuickAction(
                                   icon: AppIcons.expense(
-                                    size: 22,
+                                    size: 20,
                                     color: scheme.negative,
                                   ),
                                   label: 'Add expense',
                                   background: scheme.negativeSoft,
-                                  onTap: () =>
-                                      context.push('/transactions/add?type=expense'),
+                                  onTap: () => context.push(
+                                    '/transactions/add?type=expense',
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: _QuickAction(
                                   icon: AppIcons.income(
-                                    size: 22,
+                                    size: 20,
                                     color: scheme.positive,
                                   ),
                                   label: 'Add income',
                                   background: scheme.positiveSoft,
-                                  onTap: () => context
-                                      .push('/transactions/add?type=income'),
+                                  onTap: () => context.push(
+                                    '/transactions/add?type=income',
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: _QuickAction(
                                   icon: AppIcons.account(
-                                    size: 22,
+                                    size: 20,
                                     color: scheme.info,
                                   ),
                                   label: 'Accounts',
@@ -215,10 +217,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           const SizedBox(height: 12),
                           if (recent.isEmpty)
                             EmptyState(
-                              icon: AppIcons.transactions(size: 34),
+                              icon: AppIcons.transactions(size: 28),
                               title: 'No transactions yet',
-                              message:
-                                  'Add your first income or expense to get started.',
+                              message: 'Add your first income or expense to get started.',
                             )
                           else
                             for (var i = 0; i < recent.length; i++)
@@ -256,9 +257,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   static List<BillRecord> _upcomingBills(List<BillRecord> bills, DateTime now) {
     final today = DateTime(now.year, now.month, now.day);
-    final active = bills
-        .where((bill) => bill.status == 'active')
-        .toList()
+    final active = bills.where((bill) => bill.status == 'active').toList()
       ..sort((a, b) => a.nextDueDate.compareTo(b.nextDueDate));
     return active.where((bill) {
       final diff = bill.nextDueDate.difference(today).inDays;
@@ -535,7 +534,7 @@ class _HeroStat extends StatelessWidget {
               color: iconBackground,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: iconColor, size: 17),
+            child: Icon(icon, color: iconColor, size: 15),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -892,9 +891,7 @@ class _UpcomingPreview extends StatelessWidget {
             Builder(
               builder: (context) {
                 final bill = bills[i];
-                final days = bill.nextDueDate
-                    .difference(today)
-                    .inDays;
+                final days = bill.nextDueDate.difference(today).inDays;
                 final overdue = days < 0;
                 final dueLabel = overdue
                     ? '${-days}d overdue'
@@ -1087,9 +1084,7 @@ class _ReminderBanner extends StatelessWidget {
               color: accent.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(13),
             ),
-            child: Center(
-              child: AppIcons.bell(size: 20, color: accent),
-            ),
+            child: Center(child: AppIcons.bell(size: 18, color: accent)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1099,11 +1094,11 @@ class _ReminderBanner extends StatelessWidget {
                 Text(
                   hasOverdue
                       ? (overdueCount == 1
-                          ? '1 overdue bill'
-                          : '$overdueCount overdue bills')
+                            ? '1 overdue bill'
+                            : '$overdueCount overdue bills')
                       : (reminders.length == 1
-                          ? '1 bill needs attention'
-                          : '${reminders.length} bills need attention'),
+                            ? '1 bill needs attention'
+                            : '${reminders.length} bills need attention'),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: accent,
@@ -1122,7 +1117,7 @@ class _ReminderBanner extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          AppIcons.chevronRight(size: 18, color: accent),
+          AppIcons.chevronRight(size: 16, color: accent),
         ],
       ),
     );

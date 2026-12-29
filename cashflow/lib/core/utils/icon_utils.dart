@@ -20,6 +20,10 @@ class IconUtils {
     'savings': Icons.savings_rounded,
     'transfer': Icons.swap_horiz_rounded,
     'coffee': Icons.local_cafe_rounded,
+    'investment': Icons.trending_up_rounded,
+    'crypto': Icons.currency_bitcoin_rounded,
+    'debt': Icons.request_quote_rounded,
+    'subscription': Icons.autorenew_rounded,
     'other': Icons.category_rounded,
   };
 

@@ -991,7 +991,7 @@ class _UpcomingPlanPreview extends ConsumerWidget {
               ),
             ),
             const SizedBox(width: 8),
-            AppIcons.chevronRight(size: 18, color: scheme.onSurfaceVariant),
+            AppIcons.chevronRight(size: 16, color: scheme.onSurfaceVariant),
           ],
         ),
       );
