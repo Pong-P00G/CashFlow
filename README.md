@@ -14,6 +14,29 @@ CashFlow is a personal finance app for tracking accounts, transactions, budgets,
 └── cashflow/        Client apps (android, ios, linux, macos, windows, web)
 ```
 
+## Client app
+
+The Flutter client in `cashflow/` is a personal finance app with these features:
+
+- **Home dashboard**: balance hero, accounts, monthly income/expense summary, upcoming bills and recent transactions.
+- **Accounts**: track balances across multiple accounts.
+- **Transactions**: create, edit and categorize transactions with tags and attachments.
+- **Budgets**: set monthly budgets per category and track spending against them.
+- **Tags**: free-form tags for slicing transaction reports.
+- **Savings goals**: set target amounts and log contributions toward each goal.
+- **Recurring transactions / bills**: track repeating income and expenses with due reminders.
+- **Investment portfolio tracker**: add holdings (stock, crypto, fund or other) with ticker, shares, buy price and current price. Each position shows market value, cost basis and unrealized gain/loss. Reach it from the bottom navigation shell.
+- **Settings**: user profile, currency, appearance and app preferences.
+
+Run the client from `cashflow/`:
+
+```bash
+flutter pub get
+flutter run
+```
+
+See `cashflow/README.md` for general Flutter setup instructions.
+
 ## Backend setup
 
 Run all commands from `server/`.
