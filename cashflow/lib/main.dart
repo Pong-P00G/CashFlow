@@ -62,7 +62,8 @@ void main() async {
       firebaseReady = true;
     } else if (!kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.android ||
-            defaultTargetPlatform == TargetPlatform.iOS)) {
+            defaultTargetPlatform == TargetPlatform.iOS ||
+            defaultTargetPlatform == TargetPlatform.macOS)) {
       await Firebase.initializeApp();
       firebaseReady = true;
     }

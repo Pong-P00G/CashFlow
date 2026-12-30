@@ -64,17 +64,23 @@ class DefaultFirebaseOptions {
   static bool get _usesAndroidDefaults =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
+  /// Web, Windows and Linux share the Web app settings. The Web app is the
+  /// only registered app that can start Firebase Auth on desktop.
+  static bool get _usesWebDefaults =>
+      kIsWeb ||
+      (!_isApple && defaultTargetPlatform != TargetPlatform.android);
+
   static String get _resolvedApiKey {
     if (_apiKey.isNotEmpty) return _apiKey;
-    if (kIsWeb) return _webApiKey;
     if (_usesAndroidDefaults) return _androidApiKey;
+    if (_usesWebDefaults) return _webApiKey;
     return '';
   }
 
   static String get _resolvedAppId {
     if (_appId.isNotEmpty) return _appId;
-    if (kIsWeb) return _webAppId;
     if (_usesAndroidDefaults) return _androidAppId;
+    if (_usesWebDefaults) return _webAppId;
     return '';
   }
 

@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     app_name: str = "CashFlow"
     app_version: str = "0.0.1"
     api_v1_prefix: str = "/api/v1"
-    database_url: str = "postgresql+asyncpg://localhost:5432/todo_db"
+    database_url: str = "postgres+asyncpg://localhost:5432/todo_db"
     # Optional: only needed when the Firebase-backed API actually starts.
     neon_database_url: str = "NEON_DATABASE"
     # neon database
@@ -47,11 +47,6 @@ class Settings(BaseSettings):
     token_clock_skew_seconds: int = 15
     # Admin-uploaded garden models live outside the repo build and are served
     # read-only from /garden-assets.
-    garden_assets_dir: str = str(Path(__file__).resolve().parents[2] / "garden_assets")
-    garden_upload_max_mb: int = 50
-    # How often the server pushes due reminders through FCM. 0 disables the
-    # loop; clients still poll /reminders/due while the app is open.
-    reminder_dispatch_seconds: int = 60
     
     model_config = SettingsConfigDict (
         env_file=".env",

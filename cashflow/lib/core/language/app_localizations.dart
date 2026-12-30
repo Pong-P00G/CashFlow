@@ -132,6 +132,20 @@ class AppLocalizations {
     'Could not save the profile. Try again.',
     'មិនអាចរក្សាទុកប្រវត្តិរូបបានទេ។ សូមព្យាយាមម្ដងទៀត។',
   );
+  String get changePhoto => _pick('Change photo', 'ប្តូររូបថត');
+  String get removePhoto => _pick('Remove photo', 'លុបរូបថត');
+  String get photoUpdated => _pick(
+    'Profile photo updated',
+    'បានធ្វើបច្ចុប្បន្នភាពរូបថតប្រវត្តិរូប',
+  );
+  String get photoRemoved => _pick(
+    'Profile photo removed',
+    'បានលុបរូបថតប្រវត្តិរូប',
+  );
+  String get photoSaveFailed => _pick(
+    'Could not update the profile photo. Try again.',
+    'មិនអាចធ្វើបច្ចុប្បន្នភាពរូបថតបានទេ។ សូមព្យាយាមម្ដងទៀត។',
+  );
   String get somethingWentWrong => _pick(
     'Something went wrong.',
     'មានបញ្ហាកើតឡើង។',

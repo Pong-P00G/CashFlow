@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -32,6 +35,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   final _phoneController = TextEditingController();
   bool _filled = false;
   bool _saving = false;
+  bool _savingAvatar = false;
   String _savedName = '';
   String _savedPhone = '';
 
@@ -122,6 +126,97 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
+  Future<void> _openAvatarSheet(int userId, String? avatarUrl) async {
+    if (_savingAvatar) return;
+    final l10n = AppLocalizations.of(context);
+    final hasAvatar = avatarUrl != null && avatarUrl.trim().isNotEmpty;
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(l10n.changePhoto),
+              onTap: () => Navigator.of(sheetContext).pop('change'),
+            ),
+            if (hasAvatar)
+              ListTile(
+                leading: const Icon(Icons.delete_outline_rounded),
+                title: Text(l10n.removePhoto),
+                onTap: () => Navigator.of(sheetContext).pop('remove'),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || action == null) return;
+    if (action == 'change') {
+      await _pickAvatar(userId);
+    } else if (action == 'remove') {
+      await _removeAvatar(userId);
+    }
+  }
+
+  Future<void> _pickAvatar(int userId) async {
+    if (_savingAvatar) return;
+    final l10n = AppLocalizations.of(context);
+    XFile? picked;
+    try {
+      picked = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 512,
+        maxHeight: 512,
+        imageQuality: 85,
+      );
+    } catch (_) {
+      if (!mounted) return;
+      showAppSnackBar(context, l10n.photoSaveFailed, isError: true);
+      return;
+    }
+    if (picked == null || !mounted) return;
+    setState(() => _savingAvatar = true);
+    try {
+      final bytes = await picked.readAsBytes();
+      final dataUrl =
+          'data:${_imageMimeType(picked)};base64,${base64Encode(bytes)}';
+      await ref.read(userServiceProvider).saveAvatar(userId, dataUrl);
+      ref.invalidate(avatarProvider);
+      if (!mounted) return;
+      showAppSnackBar(context, l10n.photoUpdated);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      showAppSnackBar(context, error.message, isError: true);
+    } catch (_) {
+      if (!mounted) return;
+      showAppSnackBar(context, l10n.photoSaveFailed, isError: true);
+    } finally {
+      if (mounted) setState(() => _savingAvatar = false);
+    }
+  }
+
+  Future<void> _removeAvatar(int userId) async {
+    if (_savingAvatar) return;
+    final l10n = AppLocalizations.of(context);
+    setState(() => _savingAvatar = true);
+    try {
+      await ref.read(userServiceProvider).deleteAvatar(userId);
+      ref.invalidate(avatarProvider);
+      if (!mounted) return;
+      showAppSnackBar(context, l10n.photoRemoved);
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      showAppSnackBar(context, error.message, isError: true);
+    } catch (_) {
+      if (!mounted) return;
+      showAppSnackBar(context, l10n.photoSaveFailed, isError: true);
+    } finally {
+      if (mounted) setState(() => _savingAvatar = false);
+    }
+  }
+
   Future<void> _signOut() async {
     final confirmed = await showSignOutDialog(context);
     if (!confirmed || !mounted) return;
@@ -140,6 +235,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final scheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
     final userState = ref.watch(profileProvider);
+    final avatarUrl = ref.watch(avatarProvider).value?.url;
 
     return Scaffold(
       appBar: AppBar(
@@ -210,7 +306,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _ProfileHeader(user: user),
+                  _ProfileHeader(
+                    user: user,
+                    avatarUrl: avatarUrl,
+                    savingAvatar: _savingAvatar,
+                    onTapAvatar: () => _openAvatarSheet(user.userId, avatarUrl),
+                  ),
                   const SizedBox(height: AppSpacing.xxl),
                   const _SectionTitle('Overview'),
                   const SizedBox(height: AppSpacing.sm),
@@ -261,32 +362,99 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 }
 
 class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader({required this.user});
+  const _ProfileHeader({
+    required this.user,
+    required this.avatarUrl,
+    required this.savingAvatar,
+    required this.onTapAvatar,
+  });
 
   final AppUser user;
+  final String? avatarUrl;
+  final bool savingAvatar;
+  final VoidCallback onTapAvatar;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context);
     final initials = Formatters.initials(
       user.displayName,
       fallback: user.email,
+    );
+    final avatarImage = _avatarImage(avatarUrl);
+    final initialsView = Center(
+      child: Text(
+        initials,
+        style: theme.textTheme.headlineSmall?.copyWith(
+          color: scheme.onPrimary,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
     );
 
     return AppCard(
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
         children: [
-          CircleAvatar(
-            radius: 44,
-            backgroundColor: scheme.primary,
-            foregroundColor: scheme.onPrimary,
-            child: Text(
-              initials,
-              style: theme.textTheme.headlineSmall?.copyWith(
-                color: scheme.onPrimary,
-                fontWeight: FontWeight.w700,
+          Tooltip(
+            message: l10n.changePhoto,
+            child: GestureDetector(
+              onTap: savingAvatar ? null : onTapAvatar,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 88,
+                    height: 88,
+                    decoration: BoxDecoration(
+                      color: scheme.primary,
+                      shape: BoxShape.circle,
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: avatarImage == null
+                        ? initialsView
+                        : Image(
+                            image: avatarImage,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, _, _) => initialsView,
+                          ),
+                  ),
+                  if (savingAvatar)
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: const BoxDecoration(
+                          color: Colors.black38,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Center(
+                          child: SizedBox(
+                            width: 24,
+                            height: 24,
+                            child: CircularProgressIndicator(strokeWidth: 2.5),
+                          ),
+                        ),
+                      ),
+                    ),
+                  Positioned(
+                    right: -2,
+                    bottom: -2,
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: scheme.primary,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: scheme.surface, width: 2),
+                      ),
+                      child: Icon(
+                        Icons.photo_camera_rounded,
+                        size: 15,
+                        color: scheme.onPrimary,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -951,6 +1119,34 @@ String _statusLabel(String status, AppLocalizations l10n) {
     default:
       return _capitalize(status);
   }
+}
+
+ImageProvider? _avatarImage(String? url) {
+  final value = url?.trim() ?? '';
+  if (value.isEmpty) return null;
+  if (value.startsWith('data:')) {
+    final comma = value.indexOf(',');
+    if (comma == -1) return null;
+    try {
+      return MemoryImage(base64Decode(value.substring(comma + 1)));
+    } catch (_) {
+      return null;
+    }
+  }
+  if (value.startsWith('http://') || value.startsWith('https://')) {
+    return NetworkImage(value);
+  }
+  return null;
+}
+
+String _imageMimeType(XFile file) {
+  final mime = file.mimeType;
+  if (mime != null && mime.startsWith('image/')) return mime;
+  final name = file.name.toLowerCase();
+  if (name.endsWith('.png')) return 'image/png';
+  if (name.endsWith('.webp')) return 'image/webp';
+  if (name.endsWith('.gif')) return 'image/gif';
+  return 'image/jpeg';
 }
 
 String _capitalize(String value) {
