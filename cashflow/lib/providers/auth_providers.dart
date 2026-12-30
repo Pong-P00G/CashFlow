@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/app_user.dart';
+import '../models/workspace.dart';
 import '../services/auth_service.dart';
 import 'core_providers.dart';
 
@@ -90,4 +91,13 @@ final profileProvider = FutureProvider<AppUser?>((ref) async {
   final user = ref.watch(currentFirebaseUserProvider);
   if (user == null) return null;
   return ref.watch(userServiceProvider).getCurrentUser();
+});
+
+/// Avatar row for the signed-in user, or null when none is set.
+final avatarProvider = FutureProvider<UserAvatarRecord?>((ref) async {
+  final user = ref.watch(currentFirebaseUserProvider);
+  if (user == null) return null;
+  final profile = await ref.watch(profileProvider.future);
+  if (profile == null) return null;
+  return ref.watch(userServiceProvider).getAvatar(profile.userId);
 });

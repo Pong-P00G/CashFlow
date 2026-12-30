@@ -1,9 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-/// App-wide configuration and preference keys.
-///
-/// Override values at build time with `--dart-define`:
-/// `API_BASE_URL`, `FIREBASE_*`, `GOOGLE_CLIENT_ID`, `GOOGLE_SERVER_CLIENT_ID`.
 class AppConfig {
   AppConfig._();
 
@@ -37,6 +33,10 @@ class AppConfig {
     'GOOGLE_SERVER_CLIENT_ID',
     defaultValue: '31608626255-1ch2iajme2jo6rnhbcikefosr1t8psd2.apps.googleusercontent.com',
   );
+
+  /// Facebook app ID for the desktop Facebook login dialog. Set it with
+  /// `--dart-define=FACEBOOK_APP_ID=...`.
+  static const facebookAppId = String.fromEnvironment('FACEBOOK_APP_ID');
 
   static const onboardingSeenKey = 'onboarding_seen';
   static const themeKey = 'theme_mode';

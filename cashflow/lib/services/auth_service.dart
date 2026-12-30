@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_facebook_auth/flutter_facebook_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -25,6 +26,7 @@ class AuthService {
 
   final FirebaseAuth? _auth;
   bool _googleInitialized = false;
+  bool _facebookInitialized = false;
 
   bool get isConfigured => _auth != null;
 
@@ -104,6 +106,16 @@ class AuthService {
       }
       return;
     }
+    // google_sign_in only has implementations for Android, iOS and macOS.
+    final supported =
+        defaultTargetPlatform == TargetPlatform.android ||
+        defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.macOS;
+    if (!supported) {
+      throw const AuthException(
+        'Google sign-in is not supported on this platform.',
+      );
+    }
     try {
       final google = GoogleSignIn.instance;
       if (!_googleInitialized) {
@@ -157,6 +169,7 @@ class AuthService {
       return;
     }
     try {
+      await _ensureFacebookInitialized();
       final result = await FacebookAuth.instance.login();
       if (result.status == LoginStatus.cancelled) {
         throw const AuthException('Sign in cancelled.', cancelled: true);
@@ -167,11 +180,60 @@ class AuthService {
           result.message ?? 'Facebook sign-in failed. Try again.',
         );
       }
-      final credential = FacebookAuthProvider.credential(token.tokenString);
+      final credential = _facebookCredential(token);
       await auth.signInWithCredential(credential);
     } on FirebaseAuthException catch (error) {
       throw AuthException(_mapError(error));
+    } on MissingPluginException {
+      throw const AuthException(
+        'Facebook sign-in is not set up for this app yet.',
+      );
+    } on PlatformException catch (error) {
+      final message = error.message?.trim();
+      throw AuthException(
+        message != null && message.isNotEmpty
+            ? message
+            : 'Facebook sign-in failed. Try again.',
+      );
     }
+  }
+
+  /// Builds the Firebase credential for a Facebook access token.
+  ///
+  /// iOS uses Limited Login by default. It returns an OpenID Connect ID token
+  /// that Firebase verifies with the matching raw nonce, not a classic
+  /// Facebook access token.
+  AuthCredential _facebookCredential(AccessToken token) {
+    if (token is LimitedToken) {
+      return OAuthProvider('facebook.com').credential(
+        idToken: token.tokenString,
+        rawNonce: token.nonce,
+      );
+    }
+    return FacebookAuthProvider.credential(token.tokenString);
+  }
+
+  /// macOS and Windows load the Facebook login dialog in a web view. That web
+  /// view needs the Facebook app ID before the first login call.
+  Future<void> _ensureFacebookInitialized() async {
+    if (_facebookInitialized) return;
+    final isDesktop =
+        defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.windows;
+    if (!isDesktop) return;
+    final appId = AppConfig.facebookAppId;
+    if (appId.isEmpty) {
+      throw const AuthException(
+        'Facebook sign-in is not configured. Set FACEBOOK_APP_ID and restart the app.',
+      );
+    }
+    await FacebookAuth.instance.webAndDesktopInitialize(
+      appId: appId,
+      cookie: true,
+      xfbml: true,
+      version: 'v18.0',
+    );
+    _facebookInitialized = true;
   }
 
   Future<void> signOut() async {
