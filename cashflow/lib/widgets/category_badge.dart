@@ -22,17 +22,21 @@ class CategoryBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final baseColor = colorHex == null
+    final isDark = scheme.brightness == Brightness.dark;
+    final rawColor = colorHex == null
         ? scheme.accent
         : AppColors.fromHex(colorHex, fallback: scheme.accent);
+    final baseColor = isDark ? AppColors.forDarkSurface(rawColor) : rawColor;
 
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: baseColor.withValues(alpha: 0.12),
+        color: baseColor.withValues(alpha: isDark ? 0.18 : 0.12),
         borderRadius: BorderRadius.circular(size * 0.30),
-        border: Border.all(color: baseColor.withValues(alpha: 0.16)),
+        border: Border.all(
+          color: baseColor.withValues(alpha: isDark ? 0.26 : 0.16),
+        ),
       ),
       child: iconData != null
           ? Icon(iconData, size: size * 0.46, color: baseColor)

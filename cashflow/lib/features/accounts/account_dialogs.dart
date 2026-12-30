@@ -234,7 +234,11 @@ class _ColorDot extends StatelessWidget {
               : null,
         ),
         child: selected
-            ? const Icon(Icons.check_rounded, size: 18, color: Colors.white)
+            ? Icon(
+                Icons.check_rounded,
+                size: 18,
+                color: AppColors.onSwatch(color),
+              )
             : null,
       ),
     );

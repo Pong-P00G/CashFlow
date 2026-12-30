@@ -13,11 +13,11 @@ class AppSpacing {
   static const double xxl = 24;
   static const double xxxl = 32;
 
-  static const double radiusSm = 10;
-  static const double radiusMd = 14;
-  static const double radiusCard = 20;
-  static const double radiusLg = 24;
-  static const double radiusXl = 30;
+  static const double radiusSm = 12;
+  static const double radiusMd = 16;
+  static const double radiusCard = 22;
+  static const double radiusLg = 28;
+  static const double radiusXl = 34;
   static const double radiusPill = 999;
 
   static const screenPadding = EdgeInsets.symmetric(horizontal: 16);

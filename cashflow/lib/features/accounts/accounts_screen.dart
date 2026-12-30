@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/network/api_exception.dart';
 import '../../core/theme/app_spacing.dart';
@@ -105,6 +106,7 @@ class AccountsScreen extends ConsumerWidget {
                   balances[account.accountId] ?? account.openingBalance;
               return AppCard(
                 padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+                onTap: () => context.push('/accounts/${account.accountId}'),
                 child: Row(
                   children: [
                     CategoryBadge(

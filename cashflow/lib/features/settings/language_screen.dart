@@ -104,7 +104,7 @@ class _LanguageTile extends StatelessWidget {
                 child: Icon(
                   Icons.language_rounded,
                   size: 19,
-                  color: isSelected ? AppColors.iris : scheme.onSurfaceVariant,
+                  color: isSelected ? scheme.accent : scheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(width: 12),
@@ -131,7 +131,11 @@ class _LanguageTile extends StatelessWidget {
                 ),
               ),
               if (isSelected)
-                Icon(Icons.check_circle_rounded, color: AppColors.iris, size: 22)
+                Icon(
+                  Icons.check_circle_rounded,
+                  color: scheme.accent,
+                  size: 22,
+                )
               else
                 Icon(
                   Icons.radio_button_unchecked_rounded,

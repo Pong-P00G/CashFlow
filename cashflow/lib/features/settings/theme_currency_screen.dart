@@ -226,13 +226,14 @@ class _PreviewThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     if (isSystem) {
       return Container(
         width: 76,
         height: 54,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.border),
+          border: Border.all(color: scheme.outline),
         ),
         clipBehavior: Clip.antiAlias,
         child: Row(
@@ -262,8 +263,9 @@ class _MiniScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final background = dark ? AppColors.darkBackground : AppColors.cream;
-    final card = dark ? AppColors.darkSurface : Colors.white;
+    final card = dark ? AppColors.darkSurface : AppColors.lightSurface;
     final ink = dark ? AppColors.darkInk : AppColors.ink;
+    final accent = dark ? AppColors.irisBright : AppColors.iris;
     return Container(
       color: background,
       padding: const EdgeInsets.all(7),
@@ -307,7 +309,7 @@ class _MiniScreen extends StatelessWidget {
                         child: Container(
                           height: 5,
                           decoration: BoxDecoration(
-                            color: AppColors.iris.withValues(alpha: 0.25),
+                            color: accent.withValues(alpha: 0.25),
                             borderRadius: BorderRadius.circular(2),
                           ),
                         ),
@@ -317,7 +319,7 @@ class _MiniScreen extends StatelessWidget {
                         width: 10,
                         height: 5,
                         decoration: BoxDecoration(
-                          color: AppColors.iris,
+                          color: accent,
                           borderRadius: BorderRadius.circular(2),
                         ),
                       ),

@@ -26,12 +26,25 @@ class PrimaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final isDark = scheme.brightness == Brightness.dark;
     final enabled = onPressed != null && !loading;
     final gradient = destructive
         ? const LinearGradient(colors: [Color(0xFFB8453F), Color(0xFF9C332E)])
+        : isDark
+        ? AppColors.primaryGradientOnDark
         : AppColors.primaryGradient;
+    final foreground = destructive || !isDark
+        ? Colors.white
+        : scheme.onPrimary;
+    final iconColor = destructive
+        ? Colors.white
+        : isDark
+        ? scheme.onPrimary
+        : const Color(0xFFFFF7F2);
     final shadowColor = destructive
-        ? scheme.error.withValues(alpha: 0.24)
+        ? scheme.error.withValues(alpha: isDark ? 0.32 : 0.24)
+        : isDark
+        ? Colors.black.withValues(alpha: 0.45)
         : AppColors.ink.withValues(alpha: 0.22);
 
     final button = AnimatedOpacity(
@@ -76,23 +89,17 @@ class PrimaryButton extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       if (loading)
-                        const SizedBox(
+                        SizedBox(
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.3,
-                            color: Colors.white,
+                            color: foreground,
                           ),
                         )
                       else ...[
                         if (icon != null) ...[
-                          Icon(
-                            icon,
-                            size: 19,
-                            color: destructive
-                                ? Colors.white
-                                : const Color(0xFFFFF7F2),
-                          ),
+                          Icon(icon, size: 19, color: iconColor),
                           const SizedBox(width: 8),
                         ],
                         Flexible(
@@ -100,7 +107,7 @@ class PrimaryButton extends StatelessWidget {
                             label,
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.labelLarge?.copyWith(
-                              color: Colors.white,
+                              color: foreground,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.3,
                             ),

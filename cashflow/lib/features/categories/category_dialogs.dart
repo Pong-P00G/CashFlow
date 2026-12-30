@@ -112,6 +112,10 @@ class _CategoryFormDialogState extends ConsumerState<CategoryFormDialog> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final icons = IconUtils.categoryIcons.keys.toList();
+    final rawSelectedColor = AppColors.fromHex(_color);
+    final selectedColor = scheme.brightness == Brightness.dark
+        ? AppColors.forDarkSurface(rawSelectedColor)
+        : rawSelectedColor;
 
     return AlertDialog(
       title: Text(widget.existing == null ? 'New category' : 'Edit category'),
@@ -184,12 +188,12 @@ class _CategoryFormDialogState extends ConsumerState<CategoryFormDialog> {
                         height: 40,
                         decoration: BoxDecoration(
                           color: key == _icon
-                              ? AppColors.fromHex(_color).withValues(alpha: 0.18)
+                              ? selectedColor.withValues(alpha: 0.18)
                               : scheme.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(10),
                           border: Border.all(
                             color: key == _icon
-                                ? AppColors.fromHex(_color)
+                                ? selectedColor
                                 : scheme.outlineVariant,
                             width: key == _icon ? 1.6 : 1,
                           ),
@@ -198,7 +202,7 @@ class _CategoryFormDialogState extends ConsumerState<CategoryFormDialog> {
                           IconUtils.category(key),
                           size: 20,
                           color: key == _icon
-                              ? AppColors.fromHex(_color)
+                              ? selectedColor
                               : scheme.onSurfaceVariant,
                         ),
                       ),
@@ -232,10 +236,12 @@ class _CategoryFormDialogState extends ConsumerState<CategoryFormDialog> {
                               : null,
                         ),
                         child: swatch == _color
-                            ? const Icon(
+                            ? Icon(
                                 Icons.check_rounded,
                                 size: 17,
-                                color: Colors.white,
+                                color: AppColors.onSwatch(
+                                  AppColors.fromHex(swatch),
+                                ),
                               )
                             : null,
                       ),

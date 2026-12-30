@@ -170,33 +170,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               Expanded(
                                 child: _QuickAction(
                                   icon: AppIcons.expense(
-                                    size: 22,
+                                    size: 20,
                                     color: scheme.negative,
                                   ),
                                   label: 'Add expense',
                                   background: scheme.negativeSoft,
-                                  onTap: () =>
-                                      context.push('/transactions/add?type=expense'),
+                                  onTap: () => context.push(
+                                    '/transactions/add?type=expense',
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: _QuickAction(
                                   icon: AppIcons.income(
-                                    size: 22,
+                                    size: 20,
                                     color: scheme.positive,
                                   ),
                                   label: 'Add income',
                                   background: scheme.positiveSoft,
-                                  onTap: () => context
-                                      .push('/transactions/add?type=income'),
+                                  onTap: () => context.push(
+                                    '/transactions/add?type=income',
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: _QuickAction(
                                   icon: AppIcons.account(
-                                    size: 22,
+                                    size: 20,
                                     color: scheme.info,
                                   ),
                                   label: 'Accounts',
@@ -215,10 +217,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           const SizedBox(height: 12),
                           if (recent.isEmpty)
                             EmptyState(
-                              icon: AppIcons.transactions(size: 34),
+                              icon: AppIcons.transactions(size: 28),
                               title: 'No transactions yet',
-                              message:
-                                  'Add your first income or expense to get started.',
+                              message: 'Add your first income or expense to get started.',
                             )
                           else
                             for (var i = 0; i < recent.length; i++)
@@ -256,9 +257,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   static List<BillRecord> _upcomingBills(List<BillRecord> bills, DateTime now) {
     final today = DateTime(now.year, now.month, now.day);
-    final active = bills
-        .where((bill) => bill.status == 'active')
-        .toList()
+    final active = bills.where((bill) => bill.status == 'active').toList()
       ..sort((a, b) => a.nextDueDate.compareTo(b.nextDueDate));
     return active.where((bill) {
       final diff = bill.nextDueDate.difference(today).inDays;
@@ -535,7 +534,7 @@ class _HeroStat extends StatelessWidget {
               color: iconBackground,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: iconColor, size: 17),
+            child: Icon(icon, color: iconColor, size: 15),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -758,16 +757,16 @@ class _InsightBanner extends StatelessWidget {
         : net >= 0
         ? Icons.trending_up_rounded
         : Icons.trending_down_rounded;
-    final accent = scheme.accent;
+    final positive = net >= 0 || !hasActivity;
+    final accent = positive ? scheme.accent : scheme.negative;
+    final iconSurface = positive ? scheme.accentSoft : scheme.negativeSoft;
     final radius = BorderRadius.circular(24);
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF211B15) : const Color(0xFFFFF8F3),
+        color: scheme.accentWash,
         borderRadius: radius,
-        border: Border.all(
-          color: scheme.primary.withValues(alpha: isDark ? 0.22 : 0.10),
-        ),
+        border: Border.all(color: scheme.accentWashBorder),
       ),
       child: Material(
         color: Colors.transparent,
@@ -783,7 +782,7 @@ class _InsightBanner extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: scheme.accentSoft,
+                    color: iconSurface,
                     borderRadius: BorderRadius.circular(15),
                   ),
                   child: Icon(Icons.insights_rounded, color: accent, size: 22),
@@ -814,7 +813,9 @@ class _InsightBanner extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: scheme.surface.withValues(alpha: 0.7),
+                              color: scheme.surface.withValues(
+                                alpha: isDark ? 0.5 : 0.85,
+                              ),
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Row(
@@ -892,9 +893,7 @@ class _UpcomingPreview extends StatelessWidget {
             Builder(
               builder: (context) {
                 final bill = bills[i];
-                final days = bill.nextDueDate
-                    .difference(today)
-                    .inDays;
+                final days = bill.nextDueDate.difference(today).inDays;
                 final overdue = days < 0;
                 final dueLabel = overdue
                     ? '${-days}d overdue'
@@ -1054,7 +1053,7 @@ class _ReminderBanner extends StatelessWidget {
       return due.isBefore(today);
     }).length;
     final hasOverdue = overdueCount > 0;
-    final accent = hasOverdue ? scheme.negative : AppColors.amberDeep;
+    final accent = hasOverdue ? scheme.negative : scheme.warning;
     final background = hasOverdue ? scheme.negativeSoft : scheme.warningSoft;
 
     final dueLabel = days < 0
@@ -1087,9 +1086,7 @@ class _ReminderBanner extends StatelessWidget {
               color: accent.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(13),
             ),
-            child: Center(
-              child: AppIcons.bell(size: 20, color: accent),
-            ),
+            child: Center(child: AppIcons.bell(size: 18, color: accent)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1099,11 +1096,11 @@ class _ReminderBanner extends StatelessWidget {
                 Text(
                   hasOverdue
                       ? (overdueCount == 1
-                          ? '1 overdue bill'
-                          : '$overdueCount overdue bills')
+                            ? '1 overdue bill'
+                            : '$overdueCount overdue bills')
                       : (reminders.length == 1
-                          ? '1 bill needs attention'
-                          : '${reminders.length} bills need attention'),
+                            ? '1 bill needs attention'
+                            : '${reminders.length} bills need attention'),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                     color: accent,
@@ -1122,7 +1119,7 @@ class _ReminderBanner extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          AppIcons.chevronRight(size: 18, color: accent),
+          AppIcons.chevronRight(size: 16, color: accent),
         ],
       ),
     );
