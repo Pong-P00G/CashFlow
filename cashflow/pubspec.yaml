@@ -1,5 +1,5 @@
 name: cashflow
-description: "A new Flutter project."
+description: "CashFlow is a Smart Expanse Tracker app"
 
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 
@@ -64,12 +64,16 @@ flutter:
 
   assets:
     - assets/icons/
+    - assets/brand/
 
-flutter_icons:
-  android: "launcher_icon"
-  ios: true
-  image_path_android: "assets/icons/app_icon.png"
-  image_path_ios: "assets/icons/app_icon.png"
-  adaptive_icon_background: "#6558F5"
-  adaptive_icon_foreground: "assets/icons/app_icon_maskable.png"
-  remove_alpha_ios: true
+# flutter_icons:
+#   android: "launcher_icon"
+#   ios: true
+#   image_path_android: "assets/icons/app_icon.png"
+#   image_path_ios: "assets/icons/app_icon.png"
+#   adaptive_icon_background: "#6558F5"
+#   adaptive_icon_foreground: "assets/icons/app_icon_maskable.png"
+#   remove_alpha_ios: true
+
+
+# APK & AAB

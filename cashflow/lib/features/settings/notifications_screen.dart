@@ -192,7 +192,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               if (reminders.isEmpty)
                 EmptyState(
                   icon: AppIcons.bell(
-                    size: 34,
+                    size: 24,
                     color: Theme.of(context).colorScheme.primary,
                   ),
                   title: 'No upcoming reminders',
@@ -266,7 +266,7 @@ class _ReminderRow extends StatelessWidget {
               CategoryBadge(
                 icon: 'bills',
                 colorHex: '#E4612C',
-                size: 44,
+                size: 36,
               ),
               const SizedBox(width: 12),
               Expanded(

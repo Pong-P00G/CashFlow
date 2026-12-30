@@ -1,63 +1,43 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/config/app_config.dart';
-import '../core/icons/app_icons.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_typography.dart';
 
-/// Rounded square logo mark with the CashFlow wallet glyph.
+/// Brand logo mark. Uses the gradient app icon on light surfaces and the
+/// transparent wallet symbol on gradient/dark surfaces.
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 44, this.onGradient = false});
 
   final double size;
   final bool onGradient;
 
+  static const _appIcon = 'assets/brand/app_icon.png';
+  static const _symbol = 'assets/brand/logo_symbol.png';
+
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(size * 0.32);
-    if (onGradient) {
-      return Container(
+    final asset = onGradient ? _symbol : _appIcon;
+    return Semantics(
+      image: true,
+      label: AppConfig.appName,
+      child: Image.asset(
+        asset,
         width: size,
         height: size,
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.16),
-          borderRadius: radius,
-          border: Border.all(
-            color: Colors.white.withValues(alpha: 0.42),
-            width: 1.2,
-          ),
-        ),
-        child: AppIcons.wallet(
-          size: size * 0.54,
-          color: Colors.white,
-        ),
-      );
-    }
-
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        gradient: AppColors.primaryGradient,
-        borderRadius: radius,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.iris.withValues(alpha: 0.32),
-            blurRadius: 18,
-            offset: Offset(0, size * 0.18),
-            spreadRadius: -size * 0.12,
-          ),
-        ],
-      ),
-      child: AppIcons.wallet(
-        size: size * 0.54,
-        color: Colors.white,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.medium,
+        excludeFromSemantics: true,
       ),
     );
   }
 }
 
-/// Logo mark plus the CashFlow wordmark.
+/// Primary logo lockup.
+///
+/// On light surfaces this uses the supplied horizontal CashFlow logo. On
+/// gradient/dark surfaces it pairs the transparent symbol with a white
+/// wordmark so contrast stays strong.
 class BrandWordmark extends StatelessWidget {
   const BrandWordmark({
     super.key,
@@ -72,8 +52,20 @@ class BrandWordmark extends StatelessWidget {
   final double fontSize;
   final Color? color;
 
+  static const _horizontalLogo = 'assets/brand/logo_horizontal.png';
+
   @override
   Widget build(BuildContext context) {
+    if (!onGradient && color == null) {
+      return Image.asset(
+        _horizontalLogo,
+        height: markSize * 1.45,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.medium,
+        semanticLabel: AppConfig.appName,
+      );
+    }
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

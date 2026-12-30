@@ -191,6 +191,16 @@ class AppLocalizations {
     'Track spending limits and savings targets',
     'តាមដានកំណត់ចំណាយ និងគោលដៅសន្សំ',
   );
+  String get merchants => _pick('Merchants', 'ពាណិជ្ជករ');
+  String get merchantsHint => _pick(
+    'Manage stores and spending by merchant',
+    'គ្រប់គ្រងហាង និងការចំណាយតាមពាណិជ្ជករ',
+  );
+  String get devices => _pick('Devices', 'ឧបករណ៍');
+  String get devicesHint => _pick(
+    'Review devices signed in to your account',
+    'ពិនិត្យឧបករណ៍ដែលបានចូលគណនី',
+  );
   String get notificationsOn => _pick('On', 'បើក');
   String get notificationsOff => _pick('Off', 'បិទ');
   String get notificationsTurnedOn =>
@@ -212,7 +222,7 @@ class AppLocalizations {
   String get insights => _pick('Insights', 'ការវិភាគ');
   String get reports => _pick('Reports', 'របាយការណ៍');
   String get plan => _pick('Plan', 'ផែនការ');
-  String get investments => _pick('Investments', 'ការវិនិយោគ');
+  String get netWorth => _pick('Net worth', 'ទ្រព្យសម្បត្តិសុទ្ធ');
   String get transactions => _pick('Transactions', 'ប្រតិបត្តិការ');
   String get addTransaction => _pick('Add transaction', 'បន្ថែមប្រតិបត្តិការ');
 }

@@ -5,7 +5,6 @@ import 'package:cashflow/core/theme/app_theme.dart';
 import 'package:cashflow/features/auth/login_screen.dart';
 import 'package:cashflow/features/budgets/budgets_screen.dart';
 import 'package:cashflow/features/home/home_screen.dart';
-import 'package:cashflow/features/investment/investments_screen.dart';
 import 'package:cashflow/features/onboarding/onboarding_screen.dart';
 import 'package:cashflow/features/reports/reports_screen.dart';
 import 'package:cashflow/features/transactions/transaction_details_screen.dart';
@@ -15,13 +14,11 @@ import 'package:cashflow/models/app_user.dart';
 import 'package:cashflow/models/budget.dart';
 import 'package:cashflow/models/category.dart';
 import 'package:cashflow/models/enums.dart';
-import 'package:cashflow/models/investment.dart';
 import 'package:cashflow/models/savings_goal.dart';
 import 'package:cashflow/models/transaction.dart';
 import 'package:cashflow/providers/auth_providers.dart';
 import 'package:cashflow/providers/core_providers.dart';
 import 'package:cashflow/providers/finance_providers.dart';
-import 'package:cashflow/providers/investment_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -163,42 +160,6 @@ class _FakeGoals extends GoalsController {
   Future<List<SavingsGoal>> build() async => _goals;
 }
 
-final _investments = [
-  InvestmentModel(
-    id: '1',
-    ticker: 'AAPL',
-    name: 'Apple Inc.',
-    type: InvestmentType.stock,
-    shares: 10,
-    buyPrice: 150,
-    currentPrice: 200,
-    currency: 'USD',
-    addedDate: DateTime(2026, 1, 15),
-  ),
-  InvestmentModel(
-    id: '2',
-    ticker: 'BTC',
-    name: 'Bitcoin',
-    type: InvestmentType.crypto,
-    shares: 0.5,
-    buyPrice: 20000,
-    currentPrice: 30000,
-    currency: 'USD',
-    addedDate: DateTime(2026, 2, 1),
-  ),
-];
-
-const _emptyInvestments = <InvestmentModel>[];
-
-class _FakeInvestments extends InvestmentController {
-  _FakeInvestments(this._items);
-
-  final List<InvestmentModel> _items;
-
-  @override
-  Future<List<InvestmentModel>> build() async => _items;
-}
-
 Future<SharedPreferences> _prefs() async {
   SharedPreferences.setMockInitialValues({
     AppConfig.currencyKey: 'USD',
@@ -213,7 +174,6 @@ Future<void> _pump(
   bool settle = true,
   double width = 390,
   bool dark = false,
-  List<InvestmentModel>? investments,
 }) async {
   final prefs = await _prefs();
   tester.view.physicalSize = Size(width * 2, 844 * 2);
@@ -230,9 +190,6 @@ Future<void> _pump(
         transactionsControllerProvider.overrideWith(_FakeTransactions.new),
         budgetsControllerProvider.overrideWith(_FakeBudgets.new),
         goalsControllerProvider.overrideWith(_FakeGoals.new),
-        investmentControllerProvider.overrideWith(
-          () => _FakeInvestments(investments ?? _emptyInvestments),
-        ),
         profileProvider.overrideWith(
           (ref) async => const AppUser(userId: 1, username: 'Sajib Orpio', email: 'sajib@example.com'),
         ),
@@ -327,6 +284,13 @@ void main() {
 
   testWidgets('preview login', (tester) async {
     await _pump(tester, const LoginScreen(), settle: false);
+    await tester.runAsync(() async {
+      await precacheImage(
+        const AssetImage('assets/brand/logo_symbol.png'),
+        tester.element(find.byType(LoginScreen)),
+      );
+    });
+    await tester.pump();
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/login.png'));
   });
 
@@ -359,15 +323,5 @@ void main() {
   testWidgets('preview transactions dark', (tester) async {
     await _pump(tester, const TransactionsScreen(), dark: true);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/transactions_dark.png'));
-  });
-
-  testWidgets('preview investments', (tester) async {
-    await _pump(tester, const InvestmentsScreen(), investments: _investments);
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/investments.png'));
-  });
-
-  testWidgets('preview investments empty', (tester) async {
-    await _pump(tester, const InvestmentsScreen());
-    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/investments_empty.png'));
   });
 }

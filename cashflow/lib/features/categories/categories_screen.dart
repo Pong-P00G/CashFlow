@@ -115,7 +115,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                 if (filtered.isEmpty) {
                   return EmptyState(
                     icon: AppIcons.category(
-                      size: 34,
+                      size: 24,
                       color: Theme.of(context).colorScheme.primary,
                     ),
                     title: categories.isEmpty

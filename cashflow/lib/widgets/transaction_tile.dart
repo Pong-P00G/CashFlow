@@ -50,7 +50,7 @@ class TransactionTile extends ConsumerWidget {
               CategoryBadge(
                 icon: category?.icon,
                 colorHex: category?.color ?? _typeColor(transaction.type),
-                size: 42,
+                size: 36,
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(

@@ -12,6 +12,7 @@ import '../services/budget_service.dart';
 import '../services/category_service.dart';
 import '../services/goal_service.dart';
 import '../services/settings_service.dart';
+import '../services/tag_service.dart';
 import '../services/transaction_service.dart';
 import '../services/user_service.dart';
 import '../services/workspace_service.dart';
@@ -100,4 +101,8 @@ final settingsServiceProvider = Provider<SettingsService>((ref) {
 
 final workspaceServiceProvider = Provider<WorkspaceService>((ref) {
   return WorkspaceService(ref.watch(apiClientProvider));
+});
+
+final tagServiceProvider = Provider<TagService>((ref) {
+  return TagService(ref.watch(apiClientProvider));
 });

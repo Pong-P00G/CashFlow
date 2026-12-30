@@ -22,6 +22,11 @@ class UpcomingService {
     return asMapList(data).map(BillRecord.fromJson).toList();
   }
 
+  Future<List<BillPaymentRecord>> listBillPayments() async {
+    final data = await _api.get('/bill-payments', query: _listQuery);
+    return asMapList(data).map(BillPaymentRecord.fromJson).toList();
+  }
+
   Future<BillRecord> createBill({
     required String name,
     required double expectedAmount,

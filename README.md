@@ -25,7 +25,10 @@ The Flutter client in `cashflow/` is a personal finance app with these features:
 - **Tags**: free-form tags for slicing transaction reports.
 - **Savings goals**: set target amounts and log contributions toward each goal.
 - **Recurring transactions / bills**: track repeating income and expenses with due reminders.
-- **Investment portfolio tracker**: add holdings (stock, crypto, fund or other) with ticker, shares, buy price and current price. Each position shows market value, cost basis and unrealized gain/loss. Reach it from the bottom navigation shell.
+- **Net worth**: assets minus liabilities from all accounts, with an account breakdown and share bars. Reach it from the bottom navigation shell.
+- **Payment history**: review every bill payment with status, amount, confirmation code and a link to the matching transaction. Reach it from Upcoming & Recurring.
+- **Merchants**: manage stores and services and see total spending per merchant. Reach it from Settings.
+- **Devices**: review signed-in devices, toggle active state and remove old devices. Reach it from Settings.
 - **Settings**: user profile, currency, appearance and app preferences.
 
 Run the client from `cashflow/`:

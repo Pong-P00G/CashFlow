@@ -25,7 +25,7 @@ class BudgetListScreen extends ConsumerWidget {
         if (budgets.isEmpty) {
           return EmptyState(
             icon: AppIcons.savings(
-              size: 34,
+              size: 24,
               color: Theme.of(context).colorScheme.primary,
             ),
             title: 'No budgets yet',

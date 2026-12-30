@@ -11,7 +11,7 @@ class CategoryBadge extends StatelessWidget {
     this.icon,
     this.colorHex,
     this.iconData,
-    this.size = 44,
+    this.size = 36,
   });
 
   final String? icon;

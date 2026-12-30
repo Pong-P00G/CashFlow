@@ -15,6 +15,27 @@ final upcomingServiceProvider = Provider<UpcomingService>((ref) {
   return UpcomingService(ref.watch(apiClientProvider));
 });
 
+/// Recorded bill payments for the payment history screen.
+final billPaymentsControllerProvider =
+    AsyncNotifierProvider<BillPaymentsController, List<BillPaymentRecord>>(
+      BillPaymentsController.new,
+    );
+
+class BillPaymentsController extends AsyncNotifier<List<BillPaymentRecord>> {
+  UpcomingService get _service => ref.read(upcomingServiceProvider);
+
+  @override
+  Future<List<BillPaymentRecord>> build() async {
+    if (ref.watch(currentFirebaseUserProvider) == null) return const [];
+    return _service.listBillPayments();
+  }
+
+  Future<void> refresh() async {
+    state = const AsyncLoading();
+    state = await AsyncValue.guard(_service.listBillPayments);
+  }
+}
+
 /// Bills and bill payments for the signed-in user.
 final billsControllerProvider =
     AsyncNotifierProvider<BillsController, List<BillRecord>>(
@@ -174,6 +195,7 @@ class BillsController extends AsyncNotifier<List<BillRecord>> {
         _advanceFields(bill, due),
       );
       _replace(updated);
+      ref.invalidate(billPaymentsControllerProvider);
       return transaction;
     } catch (error) {
       // Best-effort rollback so a failed payment never leaves a stray

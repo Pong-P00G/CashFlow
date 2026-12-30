@@ -12,14 +12,16 @@ import '../features/budgets/create_budget_screen.dart';
 import '../features/categories/categories_screen.dart';
 import '../features/goals/create_goal_screen.dart';
 import '../features/home/home_screen.dart';
-import '../features/investment/investment_form.dart';
-import '../features/investment/investments_screen.dart';
+import '../features/merchants/merchants_screen.dart';
+import '../features/net_worth/net_worth_screen.dart';
 import '../features/onboarding/onboarding_screen.dart';
+import '../features/payments/payment_history_screen.dart';
 import '../features/plan/upcoming_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/reports/reports_screen.dart';
 import '../features/settings/currency_screen.dart';
 import '../features/settings/delete_account_screen.dart';
+import '../features/settings/devices_screen.dart';
 import '../features/settings/language_screen.dart';
 import '../features/settings/settings_screen.dart';
 import '../features/settings/notifications_screen.dart';
@@ -29,6 +31,7 @@ import '../features/splash/splash_screen.dart';
 import '../features/transactions/transaction_details_route.dart';
 import '../features/transactions/transaction_form_screen.dart';
 import '../features/transactions/transactions_screen.dart';
+import '../models/enums.dart';
 import '../providers/auth_providers.dart';
 import '../providers/settings_providers.dart';
 import '../core/motion/app_motion.dart';
@@ -130,8 +133,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => const ForgotPasswordScreen(),
       ),
 
-      // Bottom navigation shell. Branches: 0 Home, 1 Activity, 2 Plan
-      // (reachable via Settings/Profile), 3 Insights, 4 Investments.
+      // Bottom navigation shell. Branches: 0 Home, 1 Activity,
+      // 2 Budgets (reachable via Settings), 3 Insights, 4 Net worth.
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return MainShell(navigationShell: navigationShell);
@@ -172,8 +175,8 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/investments',
-                builder: (context, state) => const InvestmentsScreen(),
+                path: '/net-worth',
+                builder: (context, state) => const NetWorthScreen(),
               ),
             ],
           ),
@@ -187,6 +190,16 @@ final routerProvider = Provider<GoRouter>((ref) {
             _buildTransitionPage(context, state, const UpcomingScreen()),
       ),
       GoRoute(
+        path: '/payments',
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(context, state, const PaymentHistoryScreen()),
+      ),
+      GoRoute(
+        path: '/merchants',
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(context, state, const MerchantsScreen()),
+      ),
+      GoRoute(
         path: '/settings',
         pageBuilder: (context, state) =>
             _buildTransitionPage(context, state, const SettingsScreen()),
@@ -195,6 +208,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/notifications',
         pageBuilder: (context, state) =>
             _buildTransitionPage(context, state, const NotificationsScreen()),
+      ),
+      GoRoute(
+        path: '/settings/devices',
+        pageBuilder: (context, state) =>
+            _buildTransitionPage(context, state, const DevicesScreen()),
       ),
       GoRoute(
         path: '/accounts',
@@ -264,14 +282,27 @@ final routerProvider = Provider<GoRouter>((ref) {
             _buildTransitionPage(context, state, const DeleteAccountScreen()),
       ),
       GoRoute(
-        path: '/investments/add',
-        pageBuilder: (context, state) =>
-            _buildTransitionPage(context, state, const InvestmentFormScreen()),
-      ),
-      GoRoute(
         path: '/transactions/add',
-        builder: (context, state) =>
-            const TransactionFormScreen(transactionId: null),
+        builder: (context, state) {
+          final query = state.uri.queryParameters;
+          TransactionType? type;
+          final typeValue = query['type'];
+          if (typeValue != null) {
+            for (final item in TransactionType.values) {
+              if (item.value == typeValue) type = item;
+            }
+          }
+          final dateValue = query['date'];
+          return TransactionFormScreen(
+            transactionId: null,
+            initialType: type,
+            initialAccountId: int.tryParse(query['account_id'] ?? ''),
+            initialCategoryId: int.tryParse(query['category_id'] ?? ''),
+            initialDate: dateValue == null
+                ? null
+                : DateTime.tryParse(dateValue),
+          );
+        },
       ),
       GoRoute(
         path: '/transactions/:id',

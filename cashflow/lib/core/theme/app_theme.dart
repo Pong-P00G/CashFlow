@@ -90,6 +90,8 @@ class AppTheme {
   static ThemeData _build(ColorScheme scheme, Color background) {
     final textTheme = AppTypography.textTheme(scheme.onSurface);
     final isDark = scheme.brightness == Brightness.dark;
+    final hoverAlpha = isDark ? 0.16 : 0.10;
+    final pressedAlpha = isDark ? 0.22 : 0.15;
     final menuShape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
       side: BorderSide(color: scheme.outline),
@@ -111,6 +113,9 @@ class AppTheme {
       fontFamily: AppTypography.fontFamily,
       textTheme: textTheme,
       splashFactory: InkSparkle.splashFactory,
+      hoverColor: scheme.accent.withValues(alpha: hoverAlpha),
+      highlightColor: scheme.accent.withValues(alpha: pressedAlpha),
+      splashColor: scheme.accent.withValues(alpha: hoverAlpha),
       hintColor: scheme.onSurfaceVariant.withValues(alpha: 0.7),
       disabledColor: scheme.onSurface.withValues(alpha: 0.38),
       textSelectionTheme: TextSelectionThemeData(
@@ -226,7 +231,11 @@ class AppTheme {
         ),
       ),
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(foregroundColor: scheme.onSurface),
+        style: IconButton.styleFrom(
+          foregroundColor: scheme.onSurface,
+          hoverColor: scheme.accent.withValues(alpha: hoverAlpha),
+          highlightColor: scheme.accent.withValues(alpha: pressedAlpha),
+        ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: isDark ? AppColors.irisBright : AppColors.iris,

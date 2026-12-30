@@ -1,11 +1,11 @@
 {
-    "name": "cashflow",
-    "short_name": "cashflow",
+    "name": "CashFlow",
+    "short_name": "CashFlow",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#EFFBF6",
+    "theme_color": "#0E9F7A",
+    "description": "CashFlow - Smart Expense Tracker",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

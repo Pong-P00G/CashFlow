@@ -689,7 +689,7 @@ class _BudgetCard extends ConsumerWidget {
               CategoryBadge(
                 icon: category?.icon,
                 colorHex: category?.color,
-                size: 44,
+                size: 36,
               ),
               const SizedBox(width: 12),
               Expanded(

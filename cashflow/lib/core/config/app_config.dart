@@ -44,5 +44,4 @@ class AppConfig {
   static const languageKey = 'language_code';
   static const notificationsKey = 'notifications_enabled';
   static const reduceMotionKey = 'reduce_motion';
-  static const investmentsKey = 'investments';
 }

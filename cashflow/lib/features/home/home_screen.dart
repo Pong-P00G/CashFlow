@@ -8,6 +8,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/account.dart';
+import '../../models/enums.dart';
 import '../../models/workspace.dart';
 import '../../providers/auth_providers.dart';
 import '../../providers/finance_providers.dart';
@@ -22,6 +23,7 @@ import '../../widgets/empty_state.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/staggered_entrance.dart';
 import '../../widgets/transaction_tile.dart';
+import '../transactions/add_transaction_sheet.dart';
 
 /// Home dashboard: balance hero, accounts, monthly insight, quick actions,
 /// upcoming bills and recent transactions.
@@ -175,8 +177,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   ),
                                   label: 'Add expense',
                                   background: scheme.negativeSoft,
-                                  onTap: () => context.push(
-                                    '/transactions/add?type=expense',
+                                  onTap: () => showAddTransactionSheet(
+                                    context,
+                                    type: TransactionType.expense,
                                   ),
                                 ),
                               ),
@@ -189,8 +192,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   ),
                                   label: 'Add income',
                                   background: scheme.positiveSoft,
-                                  onTap: () => context.push(
-                                    '/transactions/add?type=income',
+                                  onTap: () => showAddTransactionSheet(
+                                    context,
+                                    type: TransactionType.income,
                                   ),
                                 ),
                               ),
@@ -217,7 +221,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           const SizedBox(height: 12),
                           if (recent.isEmpty)
                             EmptyState(
-                              icon: AppIcons.transactions(size: 28),
+                              icon: AppIcons.transactions(size: 22),
                               title: 'No transactions yet',
                               message: 'Add your first income or expense to get started.',
                             )
@@ -593,7 +597,7 @@ class _AccountsPreview extends StatelessWidget {
             CategoryBadge(
               iconData: Icons.account_balance_wallet_rounded,
               colorHex: AppColors.toHex(scheme.primary),
-              size: 42,
+              size: 36,
             ),
             const SizedBox(width: 12),
             Expanded(

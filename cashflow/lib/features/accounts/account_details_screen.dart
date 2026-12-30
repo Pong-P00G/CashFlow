@@ -13,6 +13,7 @@ import '../../widgets/category_badge.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/transaction_tile.dart';
+import '../transactions/add_transaction_sheet.dart';
 
 /// Details for a single account: current balance and its transaction history.
 class AccountDetailsScreen extends ConsumerWidget {
@@ -26,15 +27,22 @@ class AccountDetailsScreen extends ConsumerWidget {
     final scheme = theme.colorScheme;
     final balance =
         ref.watch(accountBalancesProvider)[account.accountId] ??
-            account.openingBalance;
+        account.openingBalance;
     final allTransactions = ref.watch(sortedTransactionsProvider);
-    final accountTransactions =
-        allTransactions.where((t) => t.accountId == account.accountId).toList();
+    final accountTransactions = allTransactions
+        .where((t) => t.accountId == account.accountId)
+        .toList();
 
     return Scaffold(
       appBar: AppBar(
         title: Text(account.accountName),
         actions: [
+          AppBarAction(
+            icon: Icons.add_rounded,
+            tooltip: 'Add transaction',
+            onPressed: () =>
+                showAddTransactionSheet(context, accountId: account.accountId),
+          ),
           AppBarAction(
             icon: Icons.edit_rounded,
             tooltip: 'Edit account',
@@ -46,7 +54,10 @@ class AccountDetailsScreen extends ConsumerWidget {
         onRefresh: () => ref
             .read(accountsControllerProvider.notifier)
             .refresh()
-            .then((_) => ref.read(transactionsControllerProvider.notifier).refresh()),
+            .then(
+              (_) =>
+                  ref.read(transactionsControllerProvider.notifier).refresh(),
+            ),
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           padding: EdgeInsets.fromLTRB(
@@ -68,7 +79,7 @@ class AccountDetailsScreen extends ConsumerWidget {
                         CategoryBadge(
                           iconData: account.accountType.icon,
                           colorHex: account.color,
-                          size: 56,
+                          size: 44,
                         ),
                         const SizedBox(width: AppSpacing.md),
                         Expanded(
@@ -143,13 +154,15 @@ class AccountDetailsScreen extends ConsumerWidget {
                   icon: CategoryBadge(
                     iconData: account.accountType.icon,
                     colorHex: account.color,
-                    size: 34,
+                    size: 28,
                   ),
                   title: 'No transactions yet',
-                  message:
-                      'Add an income or expense to see activity on this account.',
+                  message: 'Add an income or expense to see activity on this account.',
                   actionLabel: 'Add transaction',
-                  onAction: () => context.push('/transactions/add'),
+                  onAction: () => showAddTransactionSheet(
+                    context,
+                    accountId: account.accountId,
+                  ),
                 )
               else
                 ListView.separated(
@@ -167,9 +180,8 @@ class AccountDetailsScreen extends ConsumerWidget {
                       shadow: const <BoxShadow>[],
                       child: TransactionTile(
                         transaction: transaction,
-                        onTap: () => context.push(
-                          '/transactions/${transaction.id}',
-                        ),
+                        onTap: () =>
+                            context.push('/transactions/${transaction.id}'),
                       ),
                     );
                   },

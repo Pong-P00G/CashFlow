@@ -81,7 +81,7 @@ class AccountsScreen extends ConsumerWidget {
           if (accounts.isEmpty) {
             return EmptyState(
               icon: AppIcons.wallet(
-                size: 34,
+                size: 24,
                 color: Theme.of(context).colorScheme.primary,
               ),
               title: 'No accounts yet',

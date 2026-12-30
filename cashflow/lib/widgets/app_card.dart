@@ -61,6 +61,16 @@ class AppCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: radius,
+          hoverColor: gradient != null
+              ? Colors.white.withValues(alpha: 0.10)
+              : scheme.accent.withValues(
+                  alpha: scheme.brightness == Brightness.dark ? 0.16 : 0.10,
+                ),
+          highlightColor: gradient != null
+              ? Colors.white.withValues(alpha: 0.16)
+              : scheme.accent.withValues(
+                  alpha: scheme.brightness == Brightness.dark ? 0.22 : 0.15,
+                ),
           child: Padding(padding: padding, child: child),
         ),
       ),

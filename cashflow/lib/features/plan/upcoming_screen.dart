@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/icons/app_icons.dart';
@@ -270,6 +271,11 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen> {
       appBar: AppBar(
         title: const Text('Upcoming & Recurring'),
         actions: [
+          IconButton(
+            tooltip: 'Payment history',
+            icon: const Icon(Icons.history_rounded),
+            onPressed: () => context.push('/payments'),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: TextButton.icon(
@@ -641,7 +647,7 @@ class _BillCard extends StatelessWidget {
               CategoryBadge(
                 icon: category?.icon ?? 'bills',
                 colorHex: category?.color,
-                size: 44,
+                size: 36,
               ),
               const SizedBox(width: 12),
               Expanded(

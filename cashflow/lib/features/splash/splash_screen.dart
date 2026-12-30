@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../core/config/app_config.dart';
-import '../../core/icons/app_icons.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../widgets/brand_backdrop.dart';
+import '../../widgets/brand_mark.dart';
 
 /// Branded loading screen shown while the session is restored.
 class SplashScreen extends StatelessWidget {
@@ -38,7 +38,7 @@ class SplashScreen extends StatelessWidget {
                   ).animate().fadeIn(duration: 600.ms, delay: 200.ms),
                   const SizedBox(height: AppSpacing.sm),
                   Text(
-                    'Track every dollar with clarity',
+                    'Smart expense tracker',
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: Colors.white.withValues(alpha: 0.76),
                     ),
@@ -56,7 +56,7 @@ class SplashScreen extends StatelessWidget {
                   ).animate().fadeIn(duration: 600.ms, delay: 600.ms),
                   const Spacer(),
                   Text(
-                    'Plan  ·  Spend  ·  Grow',
+                    'Track  ·  Plan  ·  Grow',
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: Colors.white.withValues(alpha: 0.62),
                       letterSpacing: 1.2,
@@ -73,36 +73,13 @@ class SplashScreen extends StatelessWidget {
   }
 }
 
-/// Animated wallet mark: scales up on entry, then gently pulses.
+/// Animated brand symbol: scales up on entry, then gently pulses.
 class _AnimatedLogo extends StatelessWidget {
   const _AnimatedLogo();
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 88,
-      height: 88,
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.38),
-          width: 1.4,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF1B156E).withValues(alpha: 0.28),
-            blurRadius: 30,
-            offset: const Offset(0, 16),
-            spreadRadius: -8,
-          ),
-        ],
-      ),
-      child: AppIcons.wallet(
-        size: 42,
-        color: Colors.white,
-      ),
-    )
+    return const BrandMark(size: 104, onGradient: true)
         .animate()
         .scale(
           begin: const Offset(0.6, 0.6),

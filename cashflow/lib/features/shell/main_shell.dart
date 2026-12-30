@@ -12,7 +12,7 @@ import '../../core/theme/app_spacing.dart';
 import '../../providers/workspace_providers.dart';
 import '../transactions/add_transaction_sheet.dart';
 
-/// Bottom navigation shell: Home, Activity, +, Investments and Insights.
+/// Bottom navigation shell: Home, Activity, +, Net worth and Insights.
 class MainShell extends ConsumerWidget {
   const MainShell({super.key, required this.navigationShell});
 
@@ -79,9 +79,9 @@ List<_NavItemData> _items(AppLocalizations l10n) {
     ),
     _NavItemData(
       branchIndex: 4,
-      icon: 'investment',
-      selectedIcon: 'investment',
-      label: l10n.investments,
+      icon: 'netWorth',
+      selectedIcon: 'netWorth',
+      label: l10n.netWorth,
     ),
     _NavItemData(
       branchIndex: 3,
@@ -223,6 +223,13 @@ class _NavButtonState extends State<_NavButton> {
           onTapDown: _onTapDown,
           onTapUp: _onTapUp,
           onTapCancel: () => setState(() => _pressed = false),
+          borderRadius: BorderRadius.circular(16),
+          hoverColor: scheme.accent.withValues(
+            alpha: scheme.brightness == Brightness.dark ? 0.16 : 0.10,
+          ),
+          highlightColor: scheme.accent.withValues(
+            alpha: scheme.brightness == Brightness.dark ? 0.22 : 0.15,
+          ),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -341,6 +348,8 @@ class _CenterAddButtonState extends State<_CenterAddButton> {
               onTapUp: _onTapUp,
               onTapCancel: () => setState(() => _pressed = false),
               customBorder: const CircleBorder(),
+              hoverColor: scheme.onPrimary.withValues(alpha: 0.14),
+              highlightColor: scheme.onPrimary.withValues(alpha: 0.20),
               child: Icon(
                 Icons.add_rounded,
                 color: isDark ? scheme.onPrimary : Colors.white,

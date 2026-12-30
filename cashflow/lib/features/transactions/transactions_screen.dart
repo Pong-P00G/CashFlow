@@ -13,6 +13,7 @@ import '../../widgets/app_card.dart';
 import '../../widgets/async_value_view.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/transaction_tile.dart';
+import 'add_transaction_sheet.dart';
 
 class TransactionsScreen extends ConsumerStatefulWidget {
   const TransactionsScreen({super.key});
@@ -45,7 +46,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
           AppBarAction(
             icon: Icons.add_rounded,
             tooltip: 'Add transaction',
-            onPressed: () => context.push('/transactions/add'),
+            onPressed: () => showAddTransactionSheet(context),
           ),
         ],
       ),
@@ -156,7 +157,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                         children: [
                           EmptyState(
                             icon: AppIcons.transactions(
-                              size: 34,
+                              size: 24,
                               color: Theme.of(context).colorScheme.primary,
                             ),
                             title: transactions.isEmpty
@@ -170,7 +171,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                 ? 'Add transaction'
                                 : null,
                             onAction: transactions.isEmpty
-                                ? () => context.push('/transactions/add')
+                                ? () => showAddTransactionSheet(context)
                                 : null,
                           ),
                         ],
@@ -222,12 +223,13 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                 ),
                                 child: Column(
                                   children: [
-                                    for (var i = 0;
-                                        i < section.transactions.length;
-                                        i++) ...[
+                                    for (
+                                      var i = 0;
+                                      i < section.transactions.length;
+                                      i++
+                                    ) ...[
                                       TransactionTile(
-                                        transaction:
-                                            section.transactions[i],
+                                        transaction: section.transactions[i],
                                         showDate: false,
                                         onTap: () => context.push(
                                           '/transactions/'
