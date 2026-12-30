@@ -145,7 +145,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     children: [
                       AppIcons.warning(
                         size: 20,
-                        color: AppColors.amber,
+                        color: scheme.warning,
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -329,14 +329,14 @@ class _ReminderRow extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                     decoration: BoxDecoration(
-                      color: (due.overdue ? scheme.negative : AppColors.amberDeep)
+                      color: (due.overdue ? scheme.negative : scheme.warning)
                           .withValues(alpha: 0.10),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       due.label,
                       style: theme.textTheme.labelSmall?.copyWith(
-                        color: due.overdue ? scheme.negative : AppColors.amberDeep,
+                        color: due.overdue ? scheme.negative : scheme.warning,
                         fontWeight: FontWeight.w700,
                       ),
                       maxLines: 1,
@@ -367,7 +367,6 @@ class _ReminderRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const SizedBox(width: 8),
             ],
           ),
           const SizedBox(height: 14),
@@ -382,12 +381,12 @@ class _ReminderRow extends StatelessWidget {
                     shape: const StadiumBorder(),
                   ),
                   icon: busy
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 15,
                           height: 15,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: scheme.onPrimary,
                           ),
                         )
                       : const Icon(Icons.check_rounded, size: 17),

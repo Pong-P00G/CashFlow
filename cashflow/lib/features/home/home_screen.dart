@@ -757,16 +757,16 @@ class _InsightBanner extends StatelessWidget {
         : net >= 0
         ? Icons.trending_up_rounded
         : Icons.trending_down_rounded;
-    final accent = scheme.accent;
+    final positive = net >= 0 || !hasActivity;
+    final accent = positive ? scheme.accent : scheme.negative;
+    final iconSurface = positive ? scheme.accentSoft : scheme.negativeSoft;
     final radius = BorderRadius.circular(24);
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF211B15) : const Color(0xFFFFF8F3),
+        color: scheme.accentWash,
         borderRadius: radius,
-        border: Border.all(
-          color: scheme.primary.withValues(alpha: isDark ? 0.22 : 0.10),
-        ),
+        border: Border.all(color: scheme.accentWashBorder),
       ),
       child: Material(
         color: Colors.transparent,
@@ -782,7 +782,7 @@ class _InsightBanner extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: scheme.accentSoft,
+                    color: iconSurface,
                     borderRadius: BorderRadius.circular(15),
                   ),
                   child: Icon(Icons.insights_rounded, color: accent, size: 22),
@@ -813,7 +813,9 @@ class _InsightBanner extends StatelessWidget {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: scheme.surface.withValues(alpha: 0.7),
+                              color: scheme.surface.withValues(
+                                alpha: isDark ? 0.5 : 0.85,
+                              ),
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Row(
@@ -1051,7 +1053,7 @@ class _ReminderBanner extends StatelessWidget {
       return due.isBefore(today);
     }).length;
     final hasOverdue = overdueCount > 0;
-    final accent = hasOverdue ? scheme.negative : AppColors.amberDeep;
+    final accent = hasOverdue ? scheme.negative : scheme.warning;
     final background = hasOverdue ? scheme.negativeSoft : scheme.warningSoft;
 
     final dueLabel = days < 0

@@ -509,11 +509,13 @@ class _HoldingCard extends StatelessWidget {
       case InvestmentType.stock:
         return scheme.accent;
       case InvestmentType.crypto:
-        return AppColors.amber;
+        return scheme.warning;
       case InvestmentType.fund:
         return scheme.info;
       case InvestmentType.other:
-        return AppColors.blush;
+        return scheme.brightness == Brightness.dark
+            ? AppColors.forDarkSurface(AppColors.blush)
+            : AppColors.blush;
     }
   }
 

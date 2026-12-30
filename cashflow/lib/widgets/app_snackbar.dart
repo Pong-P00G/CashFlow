@@ -6,7 +6,11 @@ void showAppSnackBar(
   String message, {
   bool isError = false,
 }) {
-  final scheme = Theme.of(context).colorScheme;
+  final theme = Theme.of(context);
+  final scheme = theme.colorScheme;
+  final foreground = isError
+      ? scheme.onError
+      : theme.snackBarTheme.contentTextStyle?.color ?? scheme.onInverseSurface;
   final messenger = ScaffoldMessenger.of(context);
   messenger.hideCurrentSnackBar();
   messenger.showSnackBar(
@@ -19,16 +23,11 @@ void showAppSnackBar(
                 ? Icons.error_outline_rounded
                 : Icons.check_circle_outline_rounded,
             size: 20,
-            color: isError ? scheme.onError : scheme.primary,
+            color: foreground,
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Text(
-              message,
-              style: TextStyle(
-                color: isError ? scheme.onError : null,
-              ),
-            ),
+            child: Text(message, style: TextStyle(color: foreground)),
           ),
         ],
       ),

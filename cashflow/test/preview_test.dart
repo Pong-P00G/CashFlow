@@ -213,7 +213,7 @@ Future<void> _pump(
   bool settle = true,
   double width = 390,
   bool dark = false,
-  List<InvestmentModel> investments = const _emptyInvestments,
+  List<InvestmentModel>? investments,
 }) async {
   final prefs = await _prefs();
   tester.view.physicalSize = Size(width * 2, 844 * 2);
@@ -230,7 +230,9 @@ Future<void> _pump(
         transactionsControllerProvider.overrideWith(_FakeTransactions.new),
         budgetsControllerProvider.overrideWith(_FakeBudgets.new),
         goalsControllerProvider.overrideWith(_FakeGoals.new),
-        investmentControllerProvider.overrideWith(() => _FakeInvestments(investments)),
+        investmentControllerProvider.overrideWith(
+          () => _FakeInvestments(investments ?? _emptyInvestments),
+        ),
         profileProvider.overrideWith(
           (ref) async => const AppUser(userId: 1, username: 'Sajib Orpio', email: 'sajib@example.com'),
         ),
@@ -257,16 +259,41 @@ Future<void> _loadFonts() async {
     loader.addFont(rootBundle.load(path));
   }
   await loader.load();
-  final icons = File(
-    r'C:\Users\User\.flutter\flutter\bin\cache\artifacts\material_fonts\materialicons-regular.otf',
-  );
-  if (icons.existsSync()) {
+  final icons = _findMaterialIconsFont();
+  if (icons != null) {
     final iconLoader = FontLoader('MaterialIcons');
     iconLoader.addFont(
       Future.value(ByteData.sublistView(icons.readAsBytesSync())),
     );
     await iconLoader.load();
   }
+}
+
+File? _findMaterialIconsFont() {
+  final roots = <Directory>[
+    if (Platform.environment['FLUTTER_ROOT'] case final root?)
+      Directory(root),
+    File(Platform.resolvedExecutable).parent,
+  ];
+  const relativePaths = [
+    'bin/cache/artifacts/material_fonts/materialicons-regular.otf',
+    'cache/artifacts/material_fonts/materialicons-regular.otf',
+    'artifacts/material_fonts/materialicons-regular.otf',
+  ];
+  for (final root in roots) {
+    var dir = root;
+    for (var depth = 0; depth < 10; depth++) {
+      for (final relative in relativePaths) {
+        final candidate = File(
+          [dir.path, ...relative.split('/')].join(Platform.pathSeparator),
+        );
+        if (candidate.existsSync()) return candidate;
+      }
+      if (dir.parent.path == dir.path) break;
+      dir = dir.parent;
+    }
+  }
+  return null;
 }
 
 void main() {

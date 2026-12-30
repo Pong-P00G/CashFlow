@@ -349,7 +349,7 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen> {
                     const SizedBox(height: 10),
                     if (activeBills.isEmpty && otherBills.isEmpty)
                       _EmptyUpcomingCard(
-                        icon: AppIcons.bill(size: 22, color: AppColors.iris),
+                        icon: AppIcons.bill(size: 22, color: scheme.accent),
                         title: 'No bills scheduled',
                         message:
                             'Add rent, utilities or subscriptions to see them here before they are due.',
@@ -424,7 +424,7 @@ class _UpcomingScreenState extends ConsumerState<UpcomingScreen> {
                     const SizedBox(height: 10),
                     if (sortedRecurring.isEmpty)
                       _EmptyUpcomingCard(
-                        icon: AppIcons.recurring(size: 22, color: AppColors.sky),
+                        icon: AppIcons.recurring(size: 22, color: scheme.info),
                         title: 'No recurring transactions',
                         message:
                             'Set up salary, rent or subscriptions once and post them when they run.',
@@ -625,7 +625,7 @@ class _BillCard extends StatelessWidget {
         : due.overdue
         ? scheme.negative
         : due.soon
-        ? AppColors.amberDeep
+        ? scheme.warning
         : scheme.onSurfaceVariant;
     final frequency = BillFrequency.fromValue(bill.frequency);
 
@@ -793,12 +793,12 @@ class _BillCard extends StatelessWidget {
                       shape: const StadiumBorder(),
                     ),
                     icon: busy
-                        ? const SizedBox(
+                        ? SizedBox(
                             width: 15,
                             height: 15,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Colors.white,
+                              color: scheme.onPrimary,
                             ),
                           )
                         : const Icon(Icons.check_rounded, size: 17),
@@ -964,8 +964,10 @@ class _RecurringCard extends StatelessWidget {
                   child: Text(
                     '${due.label} · ${Formatters.date(rule.nextRunDate)}',
                     style: theme.textTheme.labelSmall?.copyWith(
-                      color: due.overdue || due.soon
-                          ? AppColors.amberDeep
+                      color: due.overdue
+                          ? scheme.negative
+                          : due.soon
+                          ? scheme.warning
                           : scheme.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
                     ),
@@ -988,12 +990,12 @@ class _RecurringCard extends StatelessWidget {
                     shape: const StadiumBorder(),
                   ),
                   icon: busy
-                      ? const SizedBox(
+                      ? SizedBox(
                           width: 15,
                           height: 15,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: scheme.onPrimary,
                           ),
                         )
                       : const Icon(Icons.bolt_rounded, size: 17),

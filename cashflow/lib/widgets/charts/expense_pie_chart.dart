@@ -1,6 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/utils/formatters.dart';
 import '../../providers/report_providers.dart';
@@ -58,12 +59,15 @@ class ExpensePieChart extends StatelessWidget {
       );
     }
 
+    final isDark = scheme.brightness == Brightness.dark;
+    Color sliceColor(Color color) =>
+        isDark ? AppColors.forDarkSurface(color) : color;
     final total = slices.fold<double>(0, (sum, item) => sum + item.amount);
     final sections = <PieChartSectionData>[
       for (final slice in slices)
         PieChartSectionData(
           value: slice.amount <= 0 ? 0 : slice.amount,
-          color: slice.color,
+          color: sliceColor(slice.color),
           radius: 27,
           title: '',
         ),
@@ -147,6 +151,9 @@ class _CategoryRow extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final progress = share.clamp(0.0, 1.0);
+    final sliceColor = scheme.brightness == Brightness.dark
+        ? AppColors.forDarkSurface(slice.color)
+        : slice.color;
 
     return Padding(
       padding: EdgeInsets.only(bottom: isLast ? 0 : AppSpacing.lg),
@@ -159,7 +166,7 @@ class _CategoryRow extends StatelessWidget {
                 width: 11,
                 height: 11,
                 decoration: BoxDecoration(
-                  color: slice.color,
+                  color: sliceColor,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -198,7 +205,7 @@ class _CategoryRow extends StatelessWidget {
               value: progress,
               minHeight: 6,
               backgroundColor: scheme.surfaceContainerHigh,
-              valueColor: AlwaysStoppedAnimation<Color>(slice.color),
+              valueColor: AlwaysStoppedAnimation<Color>(sliceColor),
             ),
           ),
         ],

@@ -306,6 +306,7 @@ class _CenterAddButtonState extends State<_CenterAddButton> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final isDark = scheme.brightness == Brightness.dark;
     return Tooltip(
       message: 'Add transaction',
       child: AnimatedScale(
@@ -317,11 +318,13 @@ class _CenterAddButtonState extends State<_CenterAddButton> {
           height: 60,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: AppColors.primaryGradient,
+            gradient: isDark
+                ? AppColors.primaryGradientOnDark
+                : AppColors.primaryGradient,
             border: Border.all(color: scheme.surface, width: 3),
             boxShadow: [
               BoxShadow(
-                color: AppColors.iris.withValues(alpha: 0.36),
+                color: AppColors.iris.withValues(alpha: isDark ? 0.28 : 0.36),
                 blurRadius: 20,
                 offset: const Offset(0, 9),
                 spreadRadius: -6,
@@ -338,9 +341,9 @@ class _CenterAddButtonState extends State<_CenterAddButton> {
               onTapUp: _onTapUp,
               onTapCancel: () => setState(() => _pressed = false),
               customBorder: const CircleBorder(),
-              child: const Icon(
+              child: Icon(
                 Icons.add_rounded,
-                color: Colors.white,
+                color: isDark ? scheme.onPrimary : Colors.white,
                 size: 30,
                 semanticLabel: 'Add transaction',
               ),

@@ -229,12 +229,12 @@ class FirebaseSetupNotice extends StatelessWidget {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: AppColors.amber.withValues(alpha: 0.18),
+              color: scheme.warning.withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.info_outline_rounded,
-              color: AppColors.amberDeep,
+              color: scheme.warning,
               size: 18,
             ),
           ),

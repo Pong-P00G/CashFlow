@@ -133,7 +133,7 @@ class SettingsScreen extends ConsumerWidget {
             child: Column(
               children: [
                 _SettingsTile(
-                  icon: AppIcons.palette(size: 18, color: AppColors.iris),
+                  icon: AppIcons.palette(size: 18, color: scheme.accent),
                   iconBackground: scheme.primarySoft,
                   title: l10n.appearance,
                   subtitle: _themeLabel(settings.themeMode, l10n),
@@ -158,7 +158,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 _SettingsDivider(color: scheme.outlineVariant),
                 _SettingsTile(
-                  icon: AppIcons.bell(size: 18, color: AppColors.amber),
+                  icon: AppIcons.bell(size: 18, color: scheme.warning),
                   iconBackground: scheme.warningSoft,
                   title: l10n.notifications,
                   subtitle: l10n.notificationsHint,

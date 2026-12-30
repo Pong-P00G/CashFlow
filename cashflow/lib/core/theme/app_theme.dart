@@ -18,26 +18,30 @@ class AppTheme {
       onPrimary: Colors.white,
       primaryContainer: AppColors.royalSoft,
       onPrimaryContainer: AppColors.ink,
-      secondary: AppColors.iris,
+      secondary: AppColors.irisInk,
       onSecondary: Colors.white,
       secondaryContainer: AppColors.irisSoft,
       onSecondaryContainer: AppColors.irisDeep,
       tertiary: AppColors.sky,
       onTertiary: Colors.white,
+      tertiaryContainer: AppColors.skySoft,
+      onTertiaryContainer: AppColors.skyDeep,
       error: AppColors.expense,
       onError: Colors.white,
+      errorContainer: Color(0xFFFAE3E0),
+      onErrorContainer: Color(0xFF5C1512),
       surface: AppColors.lightSurface,
       onSurface: AppColors.ink,
       surfaceContainerLowest: Colors.white,
       surfaceContainerLow: AppColors.lightSurfaceLow,
-      surfaceContainer: Color(0xFFF2EEE6),
-      surfaceContainerHigh: Color(0xFFEAE5DA),
-      surfaceContainerHighest: Color(0xFFE1DBCE),
+      surfaceContainer: Color(0xFFF2EEE5),
+      surfaceContainerHigh: Color(0xFFEBE6DA),
+      surfaceContainerHighest: Color(0xFFE2DBCE),
       onSurfaceVariant: AppColors.inkMuted,
       outline: AppColors.border,
       outlineVariant: AppColors.borderSoft,
-      shadow: Color(0x142B2418),
-      scrim: Color(0x661C1A17),
+      shadow: Color(0x1F2B2418),
+      scrim: Color(0x661B1916),
       inverseSurface: AppColors.ink,
       onInverseSurface: Color(0xFFFAF7F0),
       inversePrimary: AppColors.lavender,
@@ -48,31 +52,33 @@ class AppTheme {
   static ThemeData get dark {
     const scheme = ColorScheme(
       brightness: Brightness.dark,
-      primary: Color(0xFFF1ECE1),
-      onPrimary: Color(0xFF1C1A17),
-      primaryContainer: Color(0xFF2A2620),
-      onPrimaryContainer: Color(0xFFF1ECE1),
-      secondary: Color(0xFFFF9A6E),
+      primary: Color(0xFFF3EEE3),
+      onPrimary: Color(0xFF1B1916),
+      primaryContainer: Color(0xFF2C2822),
+      onPrimaryContainer: Color(0xFFF3EEE3),
+      secondary: AppColors.irisBright,
       onSecondary: Color(0xFF3C1808),
-      secondaryContainer: Color(0xFF4A2412),
-      onSecondaryContainer: Color(0xFFFFE0D0),
-      tertiary: Color(0xFF8DC2E0),
-      onTertiary: Color(0xFF0B2A3C),
-      tertiaryContainer: Color(0xFF1F3440),
-      onTertiaryContainer: Color(0xFFDCEFF7),
+      secondaryContainer: Color(0xFF3D2213),
+      onSecondaryContainer: Color(0xFFFFDFCF),
+      tertiary: AppColors.skyBright,
+      onTertiary: Color(0xFF082B3D),
+      tertiaryContainer: Color(0xFF1B3444),
+      onTertiaryContainer: Color(0xFFD6EEFA),
       error: AppColors.expenseDark,
       onError: Color(0xFF450A0A),
+      errorContainer: Color(0xFF4A1F1D),
+      onErrorContainer: Color(0xFFFFDAD6),
       surface: AppColors.darkSurface,
       onSurface: AppColors.darkInk,
-      surfaceContainerLowest: Color(0xFF0C0B0A),
+      surfaceContainerLowest: Color(0xFF0B0A09),
       surfaceContainerLow: AppColors.darkSurfaceLow,
-      surfaceContainer: Color(0xFF211E1A),
-      surfaceContainerHigh: Color(0xFF2A2621),
-      surfaceContainerHighest: Color(0xFF34302A),
+      surfaceContainer: AppColors.darkSurfaceContainer,
+      surfaceContainerHigh: AppColors.darkSurfaceHigh,
+      surfaceContainerHighest: AppColors.darkSurfaceHighest,
       onSurfaceVariant: AppColors.darkInkMuted,
       outline: AppColors.darkBorder,
       outlineVariant: AppColors.darkBorderSoft,
-      shadow: Color(0x66000000),
+      shadow: Color(0x73000000),
       scrim: Color(0x99000000),
       inverseSurface: Color(0xFFF6F2E9),
       onInverseSurface: AppColors.ink,
@@ -84,6 +90,10 @@ class AppTheme {
   static ThemeData _build(ColorScheme scheme, Color background) {
     final textTheme = AppTypography.textTheme(scheme.onSurface);
     final isDark = scheme.brightness == Brightness.dark;
+    final menuShape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
+      side: BorderSide(color: scheme.outline),
+    );
 
     final inputBorder = OutlineInputBorder(
       borderRadius: BorderRadius.circular(AppSpacing.radiusMd),
@@ -95,10 +105,19 @@ class AppTheme {
       brightness: scheme.brightness,
       colorScheme: scheme,
       scaffoldBackgroundColor: background,
-      canvasColor: background,
+      canvasColor: scheme.surface,
+      cardColor: scheme.surface,
+      dividerColor: scheme.outline,
       fontFamily: AppTypography.fontFamily,
       textTheme: textTheme,
       splashFactory: InkSparkle.splashFactory,
+      hintColor: scheme.onSurfaceVariant.withValues(alpha: 0.7),
+      disabledColor: scheme.onSurface.withValues(alpha: 0.38),
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: scheme.accent,
+        selectionColor: scheme.accent.withValues(alpha: isDark ? 0.38 : 0.22),
+        selectionHandleColor: scheme.accent,
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: background,
         foregroundColor: scheme.onSurface,
@@ -210,8 +229,8 @@ class AppTheme {
         style: IconButton.styleFrom(foregroundColor: scheme.onSurface),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: AppColors.iris,
-        foregroundColor: Colors.white,
+        backgroundColor: isDark ? AppColors.irisBright : AppColors.iris,
+        foregroundColor: isDark ? const Color(0xFF3C1808) : Colors.white,
         elevation: 2,
         highlightElevation: 4,
         shape: const RoundedRectangleBorder(
@@ -286,6 +305,8 @@ class AppTheme {
       dialogTheme: DialogThemeData(
         backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
+        elevation: 3,
+        shadowColor: scheme.softShadow,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         ),
@@ -299,6 +320,7 @@ class AppTheme {
         modalBackgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
         showDragHandle: false,
+        dragHandleColor: scheme.onSurfaceVariant.withValues(alpha: 0.4),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(
             top: Radius.circular(AppSpacing.radiusLg),
@@ -337,6 +359,11 @@ class AppTheme {
       datePickerTheme: DatePickerThemeData(
         backgroundColor: scheme.surface,
         surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shadowColor: scheme.softShadow,
+        headerBackgroundColor: scheme.surfaceContainerHigh,
+        headerForegroundColor: scheme.onSurface,
+        dividerColor: scheme.outlineVariant,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppSpacing.radiusLg),
         ),
@@ -348,9 +375,10 @@ class AppTheme {
       ),
       switchTheme: SwitchThemeData(
         thumbColor: WidgetStateProperty.resolveWith((states) {
-          return states.contains(WidgetState.selected)
-              ? scheme.onPrimary
-              : scheme.surface;
+          if (states.contains(WidgetState.selected)) {
+            return scheme.onPrimary;
+          }
+          return isDark ? scheme.onSurfaceVariant : scheme.surface;
         }),
         trackColor: WidgetStateProperty.resolveWith((states) {
           return states.contains(WidgetState.selected)
@@ -360,8 +388,84 @@ class AppTheme {
         trackOutlineColor: WidgetStateProperty.resolveWith((states) {
           return states.contains(WidgetState.selected)
               ? scheme.primary
-              : scheme.outline;
+              : scheme.onSurfaceVariant.withValues(alpha: 0.45);
         }),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return scheme.primary;
+          return Colors.transparent;
+        }),
+        checkColor: WidgetStatePropertyAll(scheme.onPrimary),
+        side: BorderSide(
+          color: scheme.onSurfaceVariant.withValues(alpha: 0.65),
+          width: 1.6,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return scheme.accent;
+          return scheme.onSurfaceVariant.withValues(alpha: 0.7);
+        }),
+      ),
+      scrollbarTheme: ScrollbarThemeData(
+        thickness: const WidgetStatePropertyAll(5),
+        radius: const Radius.circular(8),
+        interactive: true,
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          final active =
+              states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.dragged);
+          return scheme.onSurfaceVariant.withValues(alpha: active ? 0.65 : 0.38);
+        }),
+        trackColor: WidgetStatePropertyAll(
+          scheme.onSurface.withValues(alpha: 0.04),
+        ),
+        trackBorderColor: const WidgetStatePropertyAll(Colors.transparent),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shadowColor: scheme.softShadow,
+        shape: menuShape,
+        textStyle: textTheme.bodyMedium?.copyWith(
+          fontWeight: FontWeight.w500,
+        ),
+        labelTextStyle: WidgetStatePropertyAll(
+          textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
+        ),
+        iconColor: scheme.onSurfaceVariant,
+      ),
+      menuTheme: MenuThemeData(
+        style: MenuStyle(
+          backgroundColor: WidgetStatePropertyAll(scheme.surface),
+          surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+          shadowColor: WidgetStatePropertyAll(scheme.softShadow),
+          elevation: const WidgetStatePropertyAll(6),
+          shape: WidgetStatePropertyAll(menuShape),
+          padding: const WidgetStatePropertyAll(
+            EdgeInsets.symmetric(vertical: 6),
+          ),
+        ),
+      ),
+      tooltipTheme: TooltipThemeData(
+        decoration: BoxDecoration(
+          color: isDark ? scheme.surfaceContainerHighest : AppColors.ink,
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: isDark ? scheme.outline : Colors.transparent,
+          ),
+        ),
+        textStyle: textTheme.labelSmall?.copyWith(
+          color: isDark ? scheme.onSurface : Colors.white,
+          fontWeight: FontWeight.w600,
+          fontSize: 11.5,
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        waitDuration: const Duration(milliseconds: 400),
+        exitDuration: const Duration(milliseconds: 80),
       ),
     );
   }

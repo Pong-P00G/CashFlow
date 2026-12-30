@@ -82,11 +82,11 @@ class BudgetsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 10),
                 if (goals.isEmpty)
-                  const _EmptyPlanCard(
+                  _EmptyPlanCard(
                     icon: Icons.savings_rounded,
                     title: 'No goals yet',
                     message: 'Create a savings target and add contributions as you go.',
-                    color: AppColors.iris,
+                    color: Theme.of(context).colorScheme.accent,
                   )
                 else
                   for (final goal in goals)
@@ -102,11 +102,11 @@ class BudgetsScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 10),
                 if (budgets.isEmpty)
-                  const _EmptyPlanCard(
+                  _EmptyPlanCard(
                     icon: Icons.donut_large_rounded,
                     title: 'No budgets yet',
                     message: 'Set spending limits for your categories to track progress.',
-                    color: AppColors.coral,
+                    color: Theme.of(context).colorScheme.negative,
                   )
                 else
                   for (final budget in budgets)
@@ -375,21 +375,21 @@ class _GoalCard extends ConsumerWidget {
 
   final SavingsGoal goal;
 
-  static const _accents = [
-    AppColors.iris,
-    AppColors.emerald,
-    AppColors.coral,
-    AppColors.amber,
-    AppColors.sky,
-  ];
-
-  Color get _accent => _accents[goal.goalId.abs() % _accents.length];
+  static Color _accentFor(ColorScheme scheme, int goalId) {
+    final colors = <Color>[
+      scheme.accent,
+      scheme.positive,
+      scheme.info,
+      scheme.warning,
+    ];
+    return colors[goalId.abs() % colors.length];
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final accent = _accent;
+    final accent = _accentFor(scheme, goal.goalId);
 
     return AppCard(
       borderRadius: BorderRadius.circular(24),
@@ -663,14 +663,17 @@ class _BudgetCard extends ConsumerWidget {
     final progress = ratio.clamp(0.0, 1.0);
     final isOver = ratio > 1;
     final isNear = !isOver && ratio >= 0.8;
-    final categoryColor = AppColors.fromHex(
+    final rawCategoryColor = AppColors.fromHex(
       category?.color,
       fallback: scheme.primary,
     );
+    final categoryColor = scheme.brightness == Brightness.dark
+        ? AppColors.forDarkSurface(rawCategoryColor)
+        : rawCategoryColor;
     final progressColor = isOver
         ? scheme.negative
         : isNear
-        ? AppColors.amber
+        ? scheme.warning
         : categoryColor;
     final remaining = budget.amount - spent;
 
@@ -764,7 +767,7 @@ class _BudgetCard extends ConsumerWidget {
               color: isOver
                   ? scheme.negative
                   : isNear
-                  ? AppColors.amberDeep
+                  ? scheme.warning
                   : scheme.onSurfaceVariant,
               fontWeight: isOver || isNear ? FontWeight.w600 : FontWeight.w500,
             ),

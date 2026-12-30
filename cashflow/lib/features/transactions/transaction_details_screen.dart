@@ -75,9 +75,12 @@ class TransactionDetailsScreen extends ConsumerWidget {
       TransactionType.expense => '-',
       TransactionType.transfer => '',
     };
-    final categoryColor = category == null
+    final rawCategoryColor = category == null
         ? scheme.primary
         : AppColors.fromHex(category.color, fallback: scheme.primary);
+    final categoryColor = scheme.brightness == Brightness.dark
+        ? AppColors.forDarkSurface(rawCategoryColor)
+        : rawCategoryColor;
 
     return Scaffold(
       appBar: AppBar(
