@@ -63,3 +63,6 @@ class User(Base):
     goal_contributions = relationship("Goal_Contribution", back_populates="user")
     merchants = relationship("Merchant", back_populates="user")
     bills = relationship("Bill", back_populates="user")
+    refresh_tokens = relationship(
+        "Refresh_Token", back_populates="user", cascade="all, delete-orphan"
+    )

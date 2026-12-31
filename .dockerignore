@@ -1,0 +1,33 @@
+# VCS / editor
+.git
+.gitignore
+.vscode
+.claude
+.freebuff
+**/__pycache__
+**/*.pyc
+
+# Flutter client is not part of the server image
+cashflow
+
+# Server-local artifacts (server/.dockerignore does not apply to a repo-root context)
+server/.venv
+server/.env
+server/.env.*
+!server/.env.example
+server/secret
+server/.ruff_cache
+server/.pytest_cache
+server/.mypy_cache
+
+# Admin dependencies / build output / local env (rebuilt in the image)
+admin/node_modules
+admin/dist
+admin/.env
+admin/.env.*
+!admin/.env.example
+admin/*.local
+
+# Docs and local tooling
+README.md
+*.md

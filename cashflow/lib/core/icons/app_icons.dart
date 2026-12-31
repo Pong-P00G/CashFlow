@@ -4,9 +4,10 @@ import 'package:flutter_svg/flutter_svg.dart';
 /// Central icon library for CashFlow.
 ///
 /// All custom icons live in `assets/icons/*.svg` on a shared 24×24 grid with
-/// rounded caps and `currentColor` strokes. Widgets reference semantic names
-/// (e.g. [AppIcons.wallet]) so every glyph inherits the active theme colour
-/// and scales consistently.
+/// rounded caps, a 1.75 px `currentColor` stroke and soft duotone fills at low
+/// opacity so the same glyph reads as a warm, inked mark on paper and on dark
+/// charcoal. Widgets reference semantic names (e.g. [AppIcons.wallet]) so every
+/// glyph inherits the active theme colour and scales consistently.
 class AppIcons {
   AppIcons._();
 
@@ -113,6 +114,12 @@ class AppIcons {
 
   static Widget add({double? size, Color? color}) =>
       icon('add', size: size, color: color, semanticLabel: 'Add transaction');
+
+  static Widget apps({double? size, Color? color}) =>
+      icon('apps', size: size, color: color, semanticLabel: 'Apps');
+
+  static Widget bills({double? size, Color? color}) =>
+      icon('bills', size: size, color: color, semanticLabel: 'Bills');
 
   // ━━━━━━━━━━━━━━━━━━ Finance ━━━━━━━━━━━━━━━━━━━
 
@@ -241,6 +248,13 @@ class AppIcons {
 
   static Widget bell({double? size, Color? color}) =>
       icon('bell', size: size, color: color, semanticLabel: 'Notifications');
+
+  static Widget bellOff({double? size, Color? color}) => icon(
+    'bellOff',
+    size: size,
+    color: color,
+    semanticLabel: 'Notifications off',
+  );
 
   static Widget logout({double? size, Color? color}) =>
       icon('logout', size: size, color: color, semanticLabel: 'Sign out');

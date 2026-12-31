@@ -44,7 +44,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
         title: const Text('Transactions'),
         actions: [
           AppBarAction(
-            icon: Icons.add_rounded,
+            iconWidget: AppIcons.add(size: 21),
             tooltip: 'Add transaction',
             onPressed: () => showAddTransactionSheet(context),
           ),

@@ -1,7 +1,12 @@
+import re
 from contextlib import asynccontextmanager
+from pathlib import Path
+from urllib.parse import urlparse
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
 import app.models  # Register all models in SQLAlchemy metadata.
 from app.api.v1 import api_router
@@ -37,7 +42,75 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+UNSAFE_METHODS = {"POST", "PUT", "PATCH", "DELETE"}
+
+
+def _origin_allowed(origin: str) -> bool:
+    if origin in settings.cors_origins:
+        return True
+    if settings.cors_origin_regex:
+        return re.fullmatch(settings.cors_origin_regex, origin) is not None
+    return False
+
+
+@app.middleware("http")
+async def csrf_protect_cookie_auth(request: Request, call_next):
+    """Reject cross-site state changes authenticated only by the session cookie."""
+    has_cookie_auth = (
+        "session" in request.cookies
+        and "authorization" not in request.headers
+    )
+    if request.method in UNSAFE_METHODS and has_cookie_auth:
+        origin = request.headers.get("origin") or request.headers.get("referer")
+        if origin:
+            parsed = urlparse(origin)
+            same_host = parsed.netloc == request.headers.get("host")
+            if not same_host and not _origin_allowed(f"{parsed.scheme}://{parsed.netloc}"):
+                return JSONResponse(
+                    {"detail": "Cross-site request rejected"}, status_code=403
+                )
+    return await call_next(request)
+
+
 app.include_router(api_router, prefix=settings.api_v1_prefix)
+
+# Built Vue admin panel (see admin/). Served same-origin at /admin.
+ADMIN_DIST_DIR = (
+    Path(settings.admin_dist_dir)
+    if settings.admin_dist_dir
+    else Path(__file__).resolve().parents[2] / "admin" / "dist"
+)
+ADMIN_ASSETS_DIR = ADMIN_DIST_DIR / "assets"
+if ADMIN_ASSETS_DIR.is_dir():
+    app.mount(
+        "/admin/assets",
+        StaticFiles(directory=ADMIN_ASSETS_DIR),
+        name="admin-assets",
+    )
+
+
+@app.get("/admin", include_in_schema=False)
+async def admin_redirect() -> RedirectResponse:
+    return RedirectResponse(url="/admin/", status_code=307)
+
+
+@app.get("/admin/{path:path}", include_in_schema=False)
+async def admin_spa(path: str) -> FileResponse:
+    index_file = ADMIN_DIST_DIR / "index.html"
+    if not index_file.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Admin panel is not built. Run `npm run build` inside admin/.",
+        )
+    if path:
+        candidate = (ADMIN_DIST_DIR / path).resolve()
+        try:
+            candidate.relative_to(ADMIN_DIST_DIR.resolve())
+        except ValueError:
+            raise HTTPException(status_code=404, detail="Not found")
+        if candidate.is_file():
+            return FileResponse(candidate)
+    return FileResponse(index_file)
 
 
 @app.get("/health", tags=["health"])

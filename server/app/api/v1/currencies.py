@@ -1,11 +1,12 @@
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.v1.deps import AdminUser, CurrentUser
+from app.core.audit import record_audit
 from app.core.database import get_db
 from app.models import Currency
 from app.schemas import CurrencyCreate, CurrencyRead, CurrencyUpdate
@@ -62,6 +63,7 @@ async def get_currency(
 @router.post("", response_model=CurrencyRead, status_code=status.HTTP_201_CREATED)
 async def create_currency(
     payload: CurrencyCreate,
+    request: Request,
     db: DbSession,
     current_user: AdminUser,
 ) -> Any:
@@ -69,6 +71,17 @@ async def create_currency(
     db.add(currency)
     await _commit(db)
     await db.refresh(currency)
+    record_audit(
+        db,
+        current_user,
+        "currency.create",
+        "currency",
+        currency.currency_id,
+        f"Created currency {currency.code} ({currency.name})",
+        changes=payload.model_dump(exclude_unset=True),
+        request=request,
+    )
+    await _commit(db)
     return currency
 
 
@@ -76,12 +89,31 @@ async def create_currency(
 async def update_currency(
     currency_id: int,
     payload: CurrencyUpdate,
+    request: Request,
     db: DbSession,
     current_user: AdminUser,
 ) -> Any:
     currency = await _get_currency(currency_id, db)
-    for key, value in payload.model_dump(exclude_unset=True).items():
-        setattr(currency, key, value)
+    data = payload.model_dump(exclude_unset=True)
+    before: dict[str, Any] = {}
+    after: dict[str, Any] = {}
+    for key, value in data.items():
+        old = getattr(currency, key)
+        if old != value:
+            before[key] = old
+            after[key] = value
+            setattr(currency, key, value)
+    if after:
+        record_audit(
+            db,
+            current_user,
+            "currency.update",
+            "currency",
+            currency.currency_id,
+            f"Updated currency {currency.code}: " + ", ".join(sorted(after)),
+            changes={"before": before, "after": after},
+            request=request,
+        )
     await _commit(db)
     await db.refresh(currency)
     return currency
@@ -90,10 +122,26 @@ async def update_currency(
 @router.delete("/{currency_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_currency(
     currency_id: int,
+    request: Request,
     db: DbSession,
     current_user: AdminUser,
 ) -> Response:
     currency = await _get_currency(currency_id, db)
+    record_audit(
+        db,
+        current_user,
+        "currency.delete",
+        "currency",
+        currency.currency_id,
+        f"Deleted currency {currency.code} ({currency.name})",
+        changes={
+            "code": currency.code,
+            "name": currency.name,
+            "symbol": currency.symbol,
+            "decimal_places": currency.decimal_places,
+        },
+        request=request,
+    )
     await db.delete(currency)
     await _commit(db)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -1,4 +1,5 @@
 # Import all models so they register in SQLAlchemy metadata.
+from app.models.admin_audit_log import Admin_Audit_Log
 from app.models.bill.bill import Bill
 from app.models.bill.bill_payment import Bill_Payment
 from app.models.budget import Budget
@@ -16,11 +17,13 @@ from app.models.transection.transection_attachment import Transaction_Attachment
 from app.models.transection.transection_receipt import Transaction_Receipt
 from app.models.transection.transection_tag import Transaction_Tag
 from app.models.users.account import Account
+from app.models.users.refresh_token import Refresh_Token
 from app.models.users.user_avatar import User_Avatar
 from app.models.users.user_settings import User_Settings
 from app.models.users.users import User
 
 __all__ = [
+    "Admin_Audit_Log",
     "Account",
     "Bill",
     "Bill_Payment",
@@ -32,6 +35,7 @@ __all__ = [
     "Goal_Contribution",
     "Merchant",
     "Recurring_Transaction",
+    "Refresh_Token",
     "Savings_Goal",
     "Tag",
     "Transaction_Attachment",

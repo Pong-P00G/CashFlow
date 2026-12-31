@@ -7,6 +7,8 @@ import 'package:cashflow/features/budgets/budgets_screen.dart';
 import 'package:cashflow/features/home/home_screen.dart';
 import 'package:cashflow/features/onboarding/onboarding_screen.dart';
 import 'package:cashflow/features/reports/reports_screen.dart';
+import 'package:cashflow/features/shell/app_drawer.dart';
+import 'package:cashflow/features/shell/bottom_nav_bar.dart';
 import 'package:cashflow/features/transactions/transaction_details_screen.dart';
 import 'package:cashflow/features/transactions/transactions_screen.dart';
 import 'package:cashflow/models/account.dart';
@@ -205,6 +207,24 @@ Future<void> _pump(
   }
 }
 
+class _DrawerPreviewHost extends StatelessWidget {
+  const _DrawerPreviewHost();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: FilledButton(
+          onPressed: () async {
+            await showAppDrawer(context, currentBranch: 0);
+          },
+          child: const Text('Open apps'),
+        ),
+      ),
+    );
+  }
+}
+
 Future<void> _loadFonts() async {
   final loader = FontLoader('Inter');
   for (final path in [
@@ -323,5 +343,28 @@ void main() {
   testWidgets('preview transactions dark', (tester) async {
     await _pump(tester, const TransactionsScreen(), dark: true);
     await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/transactions_dark.png'));
+  });
+
+  testWidgets('preview shell home', (tester) async {
+    await _pump(
+      tester,
+      Scaffold(
+        body: const HomeScreen(),
+        bottomNavigationBar: FloatingBottomBar(
+          currentIndex: 0,
+          onSelected: (_) {},
+          onAdd: () {},
+          onOpenApps: () {},
+        ),
+      ),
+    );
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/shell_home.png'));
+  });
+
+  testWidgets('preview app drawer', (tester) async {
+    await _pump(tester, const _DrawerPreviewHost());
+    await tester.tap(find.text('Open apps'));
+    await tester.pumpAndSettle();
+    await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/app_drawer.png'));
   });
 }

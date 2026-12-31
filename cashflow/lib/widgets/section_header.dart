@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/icons/app_icons.dart';
+
 /// Section title with an optional trailing text action.
 class SectionHeader extends StatelessWidget {
   const SectionHeader({
@@ -55,11 +57,7 @@ class SectionHeader extends StatelessWidget {
                 children: [
                   Text(actionLabel!),
                   const SizedBox(width: 2),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 14,
-                    color: scheme.secondary,
-                  ),
+                  AppIcons.chevronRight(size: 14, color: scheme.secondary),
                 ],
               ),
             )

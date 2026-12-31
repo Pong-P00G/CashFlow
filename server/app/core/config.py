@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     secret_key: str = "dev-only-insecure-secret-change-me"
     access_token_minutes: int = 15
     refresh_token_days: int = 30
+    # Lifetime of the web `session` cookie created by POST /auth/session.
+    session_cookie_days: int = 7
+    # Built Vue admin SPA. Defaults to <repo>/admin/dist when unset.
+    admin_dist_dir: str | None = None
     # Production schema comes from `alembic upgrade head`; create_all is a
     # local-dev convenience and must stay off in deployments.
     auto_create_schema: bool = False

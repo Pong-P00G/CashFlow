@@ -3,13 +3,14 @@
 Run from server/:
     .venv/Scripts/python.exe -m scripts.db_manage setup --email admin@example.com
     .venv/Scripts/python.exe -m scripts.db_manage migrate
-    .venv/Scripts/python.exe -m scripts.db_manage create-admin --email admin@example.com --username admin
+    .venv/Scripts/python.exe -m scripts.db_manage create-admin --email admin@example.com --username admin --password admin
     .venv/Scripts/python.exe -m scripts.db_manage promote-admin --email user@example.com
 
 Commands:
     create-db      Create the database from DATABASE_URL if it does not exist.
     migrate        Create the database if needed, then run `alembic upgrade head`.
-    create-admin   Create an admin user, or promote the existing user with that email.
+    create-admin   Create an admin user, optionally create/update its Firebase password,
+                    or promote the existing user with that email.
     promote-admin  Promote an existing user (found by email, username or --user-id) to admin.
     setup          Run migrate, then create-admin.
 """
@@ -32,9 +33,12 @@ from sqlalchemy import select, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 
+from firebase_admin import auth as fb_auth
+
 from app.core.config import settings
 from app.core.database import async_session, utcnow
 from app.core.enum import User_Role, User_Status
+from app.core.firebase import init_firebase
 from app.models import User
 from app.models.users.users import PENDING_FIREBASE_UID_PREFIX
 
@@ -90,6 +94,29 @@ def _promote_fields(user: User) -> None:
 
 
 async def create_admin(args: argparse.Namespace) -> None:
+    firebase_uid = args.firebase_uid
+    if args.password:
+        init_firebase()
+        existing_firebase_user = None
+        try:
+            existing_firebase_user = fb_auth.get_user_by_email(args.email)
+        except fb_auth.UserNotFoundError:
+            pass
+
+        if existing_firebase_user:
+            firebase_user = fb_auth.update_user(
+                existing_firebase_user.uid,
+                password=args.password,
+                email_verified=True,
+            )
+        else:
+            firebase_user = fb_auth.create_user(
+                email=args.email,
+                password=args.password,
+                email_verified=True,
+            )
+        firebase_uid = firebase_user.uid
+
     async with async_session() as session:
         user = await session.scalar(select(User).where(User.email == args.email))
 
@@ -97,8 +124,8 @@ async def create_admin(args: argparse.Namespace) -> None:
             _promote_fields(user)
             if args.username and not user.username:
                 user.username = args.username
-            if args.firebase_uid:
-                user.firebase_uid = args.firebase_uid
+            if firebase_uid:
+                user.firebase_uid = firebase_uid
             await session.commit()
             print(f"Existing user '{user.email}' (user_id={user.user_id}) promoted to admin.")
             return
@@ -112,7 +139,7 @@ async def create_admin(args: argparse.Namespace) -> None:
             )
 
         now = utcnow()
-        firebase_uid = args.firebase_uid or f"{PENDING_FIREBASE_UID_PREFIX}{uuid.uuid4().hex}"
+        firebase_uid = firebase_uid or f"{PENDING_FIREBASE_UID_PREFIX}{uuid.uuid4().hex}"
         user = User(
             firebase_uid=firebase_uid,
             username=username,
@@ -181,6 +208,10 @@ def _build_parser() -> argparse.ArgumentParser:
             "--firebase-uid",
             help="Firebase UID to link. Default: a pending placeholder that the "
             "first matching Firebase sign-in claims.",
+        )
+        p.add_argument(
+            "--password",
+            help="Create or update the Firebase account password (requires Firebase credentials).",
         )
         p.add_argument("--phone", help="Optional phone number.")
 

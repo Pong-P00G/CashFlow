@@ -11,6 +11,7 @@ CashFlow is a personal finance app for tracking accounts, transactions, budgets,
 │   ├── alembic/     Database migrations
 │   ├── scripts/     Setup and smoke-test scripts
 │   └── secret/      Firebase service-account key (not for version control)
+├── admin/           Admin dashboard (Vue 3 + TypeScript + Vite), served at /admin
 └── cashflow/        Client apps (android, ios, linux, macos, windows, web)
 ```
 
@@ -52,6 +53,10 @@ Run all commands from `server/`.
    | `DATABASE_URL` | PostgreSQL URL in async form, for example `postgresql+asyncpg://postgres:password@localhost:5432/cashflow_db` |
    | `SECRET_KEY` | Secret that signs the API's own access tokens. Change it for every real deployment. |
    | `ACCESS_TOKEN_MINUTES` | Access token lifetime in minutes. Default is `15`. |
+   | `REFRESH_TOKEN_DAYS` | Refresh token lifetime in days. Default is `30`. |
+   | `SESSION_COOKIE_DAYS` | Lifetime of the web `session` cookie in days. Default is `7`. |
+   | `COOKIE_SECURE` | Set to `true` when serving over HTTPS so the session cookie gets the `Secure` flag. |
+   | `ADMIN_DIST_DIR` | Optional path to a built admin SPA. Defaults to `<repo>/admin/dist`. |
    | `FIREBASE_CREDENTIALS_JSON` | Firebase service-account JSON on one line. |
    | `FIREBASE_CREDENTIALS` | Path to the Firebase service-account JSON file. Use it instead of `FIREBASE_CREDENTIALS_JSON`. |
    | `CORS_ORIGINS` | Comma-separated allowed origins. Default is `http://localhost:3000,http://127.0.0.1:3000`. |
@@ -108,6 +113,23 @@ The API accepts two token types in `Authorization: Bearer <token>`:
 
 Web clients can also send a Firebase `session` cookie. Admin-only routes return `403` for normal users. Normal users can read and change only their own accounts, categories, budgets, tags, transactions, goals and devices. Currencies are global and only admins can write them.
 
+### Auth endpoints
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `POST` | `/auth/session` | Exchange a Firebase ID token for the HttpOnly `session` cookie (7 days, `SameSite=Lax`). |
+| `POST` | `/auth/firebase` | Sign in with a Firebase ID token and receive local access + refresh tokens. |
+| `POST` | `/auth/refresh` | Rotate a refresh token and issue a new access token. |
+| `POST` | `/auth/refreshTokens` | Camel-case alias of `/auth/refresh`. |
+| `GET` | `/auth/sessions` | List the caller's active refresh-token sessions. |
+| `DELETE` | `/auth/sessions/{refresh_token_id}` | Revoke one of the caller's sessions (admins can revoke any). |
+| `POST` | `/auth/logout` | Clear the session cookie and optionally revoke a refresh token. |
+| `GET` | `/auth/me` | Return the signed-in user. |
+
+Refresh tokens are stored hashed in `refresh_tokens` and rotated on every refresh; rotating keeps the same `refresh_token_id` so sessions stay listable and revocable.
+
+Cookie-authenticated state-changing requests go through an origin check: cross-site `Origin`/`Referer` values that are not same-host or allowed by CORS are rejected with `403`.
+
 ## API overview
 
 All routes are under `/api/v1`.
@@ -116,8 +138,51 @@ All routes are under `/api/v1`.
 - `/currencies`: global list. Only admins can create, update or delete.
 - `/accounts`, `/categories`, `/budgets`, `/tags`, `/transections`, `/recurring-transactions`, `/savings-goals`, `/goal-contributions`, `/devices`, `/user-avatars`, `/user-settings`: per-user data, scoped to the caller.
 - `/budget-categories`, `/transaction-tags`, `/transaction-attachments`: scoped through their parent transaction or budget.
+- `/admin/stats/overview?days=30`: dashboard totals, role/status breakdowns, daily signups and daily transaction volume per currency.
+- `/admin/users`: searchable, filterable, sortable, paginated user list for the admin panel.
+- `/admin/users/{id}/summary`, `/accounts`, `/transactions`, `/budgets`, `/goals`: read-only per-user data views.
+- `/admin/audit-logs`: admin audit trail (`actor_id`, `action`, `entity_type`, `entity_id`, `search`, `from`, `to`, `skip`, `limit`).
+
+Admin user and currency mutations are recorded in `admin_audit_logs`. Admins cannot demote, deactivate or delete themselves, and the last active admin cannot be removed or demoted.
 
 List routes accept `skip` and `limit` (default `100`, maximum `500`).
+
+## Admin panel
+
+The admin dashboard lives in `admin/` (Vue 3, TypeScript, Vite, ECharts, Firebase Auth) and is served by FastAPI at `/admin`.
+
+1. Configure Firebase web credentials:
+
+   ```bash
+   cp admin/.env.example admin/.env
+   ```
+
+   Fill in `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID` and `VITE_FIREBASE_APP_ID` from Firebase Console → Project settings → Your apps → Web app.
+
+2. Run the panel in development (Vite proxies `/api` to `http://localhost:8000`):
+
+   ```bash
+   cd admin
+   npm install
+   npm run dev        # http://localhost:5173/admin/
+   ```
+
+3. Or build it so FastAPI serves it directly at `http://localhost:8000/admin/`:
+
+   ```bash
+   cd admin
+   npm run build      # outputs admin/dist; restart the API after the first build
+   ```
+
+Sign in with the email and password of a user whose `role` is `admin` (see `db_manage.py` above to create or promote one). The panel covers an overview with charts, user management (search, filters, edit/create/delete), currency CRUD, read-only per-user data, and the audit log.
+
+### Docker
+
+`docker-compose.yml` builds the admin SPA inside the API image and serves it at `/admin`. Provide the Firebase web values in the environment or a root `.env` file used by Compose (`VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`, optionally `VITE_FIREBASE_MESSAGING_SENDER_ID`), then:
+
+```bash
+docker compose up --build
+```
 
 ## Migrations
 
@@ -138,3 +203,9 @@ With the database migrated and `server/.env` set, run:
 ```
 
 The script creates temporary users, checks the API behavior and removes its test rows at the end.
+
+Admin and auth endpoints have their own smoke test:
+
+```bash
+.venv/Scripts/python.exe -m scripts.admin_smoke_test
+```

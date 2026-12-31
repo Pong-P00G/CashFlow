@@ -390,11 +390,7 @@ class _HomeHero extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
-                        Icons.calendar_today_rounded,
-                        size: 11,
-                        color: Colors.white70,
-                      ),
+                      AppIcons.calendar(size: 12, color: Colors.white70),
                       const SizedBox(width: 5),
                       Text(
                         monthLabel,
@@ -433,13 +429,9 @@ class _HomeHero extends StatelessWidget {
                 IconButton(
                   tooltip: hidden ? 'Show balances' : 'Hide balances',
                   onPressed: onTogglePrivacy,
-                  icon: Icon(
-                    hidden
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-                    color: Colors.white70,
-                    size: 21,
-                  ),
+                  icon: hidden
+                      ? AppIcons.eyeOff(size: 21, color: Colors.white70)
+                      : AppIcons.eye(size: 21, color: Colors.white70),
                 ),
               ],
             ),
@@ -450,8 +442,10 @@ class _HomeHero extends StatelessWidget {
                   child: _HeroStat(
                     label: 'Income',
                     amount: incomeLabel,
-                    icon: Icons.south_west_rounded,
-                    iconColor: const Color(0xFF0A7F5B),
+                    icon: AppIcons.income(
+                      size: 15,
+                      color: const Color(0xFF0A7F5B),
+                    ),
                     iconBackground: const Color(0xFFA9F0DA),
                   ),
                 ),
@@ -460,8 +454,10 @@ class _HomeHero extends StatelessWidget {
                   child: _HeroStat(
                     label: 'Expense',
                     amount: expenseLabel,
-                    icon: Icons.north_east_rounded,
-                    iconColor: const Color(0xFFB13A22),
+                    icon: AppIcons.expense(
+                      size: 15,
+                      color: const Color(0xFFB13A22),
+                    ),
                     iconBackground: const Color(0xFFFFD3C8),
                   ),
                 ),
@@ -509,14 +505,12 @@ class _HeroStat extends StatelessWidget {
     required this.label,
     required this.amount,
     required this.icon,
-    required this.iconColor,
     required this.iconBackground,
   });
 
   final String label;
   final String amount;
-  final IconData icon;
-  final Color iconColor;
+  final Widget icon;
   final Color iconBackground;
 
   @override
@@ -534,11 +528,12 @@ class _HeroStat extends StatelessWidget {
           Container(
             width: 32,
             height: 32,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
               color: iconBackground,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, color: iconColor, size: 15),
+            child: icon,
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -620,7 +615,7 @@ class _AccountsPreview extends StatelessWidget {
                 ],
               ),
             ),
-            Icon(Icons.arrow_forward_rounded, color: scheme.primary, size: 20),
+            AppIcons.chevronRight(size: 18, color: scheme.primary),
           ],
         ),
       );
@@ -672,9 +667,8 @@ class _AccountsPreview extends StatelessWidget {
                             size: 32,
                           ),
                           const Spacer(),
-                          Icon(
-                            Icons.arrow_outward_rounded,
-                            size: 16,
+                          AppIcons.chevronRight(
+                            size: 15,
                             color: scheme.onSurfaceVariant.withValues(
                               alpha: 0.65,
                             ),
@@ -756,14 +750,14 @@ class _InsightBanner extends StatelessWidget {
         : net >= 0
         ? '${Formatters.percent(savingsRate)} saved'
         : 'Over budget';
-    final badgeIcon = !hasActivity
-        ? Icons.auto_awesome_rounded
-        : net >= 0
-        ? Icons.trending_up_rounded
-        : Icons.trending_down_rounded;
     final positive = net >= 0 || !hasActivity;
     final accent = positive ? scheme.accent : scheme.negative;
     final iconSurface = positive ? scheme.accentSoft : scheme.negativeSoft;
+    final badgeIcon = !hasActivity
+        ? AppIcons.calendar(size: 12, color: accent)
+        : net >= 0
+        ? AppIcons.trendUp(size: 12, color: accent)
+        : AppIcons.trendDown(size: 12, color: accent);
     final radius = BorderRadius.circular(24);
 
     return DecoratedBox(
@@ -789,7 +783,7 @@ class _InsightBanner extends StatelessWidget {
                     color: iconSurface,
                     borderRadius: BorderRadius.circular(15),
                   ),
-                  child: Icon(Icons.insights_rounded, color: accent, size: 22),
+                  child: AppIcons.reports(size: 22, color: accent),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -825,7 +819,7 @@ class _InsightBanner extends StatelessWidget {
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(badgeIcon, size: 12, color: accent),
+                                badgeIcon,
                                 const SizedBox(width: 4),
                                 Text(
                                   badge,
@@ -860,7 +854,7 @@ class _InsightBanner extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Icon(Icons.arrow_forward_rounded, color: accent, size: 19),
+                AppIcons.chevronRight(size: 18, color: accent),
               ],
             ),
           ),
@@ -921,8 +915,7 @@ class _UpcomingPreview extends StatelessWidget {
                           color: statusColor.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: Icon(
-                          Icons.receipt_long_rounded,
+                        child: AppIcons.bill(
                           size: 19,
                           color: statusColor,
                         ),

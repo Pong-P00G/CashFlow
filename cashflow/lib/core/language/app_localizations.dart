@@ -225,4 +225,28 @@ class AppLocalizations {
   String get netWorth => _pick('Net worth', 'ទ្រព្យសម្បត្តិសុទ្ធ');
   String get transactions => _pick('Transactions', 'ប្រតិបត្តិការ');
   String get addTransaction => _pick('Add transaction', 'បន្ថែមប្រតិបត្តិការ');
+
+  // App drawer and shell
+  String get apps => _pick('Apps', 'កម្មវិធី');
+  String get close => _pick('Close', 'បិទ');
+  String get viewProfile => _pick('View profile', 'មើលប្រវត្តិរូប');
+  String get searchApps => _pick(
+    'Search apps & settings',
+    'ស្វែងរកកម្មវិធី និងការកំណត់',
+  );
+  String get clearSearch => _pick('Clear search', 'សម្អាតការស្វែងរក');
+  String get quickActions => _pick('Quick actions', 'សកម្មភាពរហ័ស');
+  String get addExpense => _pick('Add expense', 'បន្ថែមចំណាយ');
+  String get addIncome => _pick('Add income', 'បន្ថែមចំណូល');
+  String get transferAction => _pick('Transfer', 'ផ្ទេរប្រាក់');
+  String get moneySection => _pick('Money', 'ប្រាក់');
+  String get youSection => _pick('You', 'អ្នក');
+  String get budgets => _pick('Budgets', 'ថវិកា');
+  String get upcoming => _pick('Upcoming', 'នឹងមកដល់');
+  String get payments => _pick('Payments', 'ការទូទាត់');
+  String get noAppsFound => _pick('No matches found', 'រកមិនឃើញទេ');
+  String get noAppsFoundHint => _pick(
+    'Try a different name or keyword.',
+    'សូមសាកល្បងឈ្មោះ ឬពាក្យគន្លឹះផ្សេង។',
+  );
 }

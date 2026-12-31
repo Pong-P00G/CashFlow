@@ -9,13 +9,21 @@ import '../core/theme/app_colors.dart';
 class AppBarAction extends StatelessWidget {
   const AppBarAction({
     super.key,
-    required this.icon,
+    this.icon,
+    this.iconWidget,
     required this.tooltip,
     required this.onPressed,
     this.emphasized = true,
-  });
+  }) : assert(
+         icon != null || iconWidget != null,
+         'Provide either icon or iconWidget',
+       );
 
-  final IconData icon;
+  final IconData? icon;
+
+  /// Optional custom icon widget (e.g. a themed [AppIcons] glyph) that takes
+  /// precedence over [icon].
+  final Widget? iconWidget;
   final String tooltip;
   final VoidCallback? onPressed;
   final bool emphasized;
@@ -44,7 +52,7 @@ class AppBarAction extends StatelessWidget {
             ),
             padding: EdgeInsets.zero,
           ),
-          icon: Icon(icon, size: 21),
+          icon: iconWidget ?? Icon(icon, size: 21),
         ),
       );
     }
@@ -69,7 +77,7 @@ class AppBarAction extends StatelessWidget {
           ),
           padding: EdgeInsets.zero,
         ),
-        icon: Icon(icon, size: 21),
+        icon: iconWidget ?? Icon(icon, size: 21),
       ),
     );
   }
